@@ -141,7 +141,7 @@ def test_vader_engine_name_is_honest():
     if st["is_vader"]:
         assert st["name"].startswith("VADER")
     else:
-        assert "VADER" not in st["name"].split("(")[0] and "not installed" in st["name"].lower()
+        assert "VADER" not in st["name"].split("(")[0] and "не встановлено" in st["name"].lower()
 
 
 def test_vader_domain_terms_when_installed():

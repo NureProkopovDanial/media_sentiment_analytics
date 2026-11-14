@@ -1,4 +1,13 @@
 # Changelog
+## 3.2.0 (2026-11-14) — Ukrainian UI and redesign
+- Whole interface in Ukrainian (pages, forms, tables, charts, messages, PDF report); technical terms (TF-IDF, VADER, SVM, F1…) kept.
+- Navigation reduced from 12 to 9 pages in two groups (Аналіз / Дослідження): Overview + Aspect analytics + Reports merged into
+  «Результати аналізу» (sections: Огляд, Аспекти, Відгуки, Висновок, Експорт); Methodology moved into «Експерименти».
+- One-step «Швидкий аналіз гри зі Steam» on the home page (link → fetch → analysis → results); demo results for 8 games without
+  Steam or training.
+- New design: theme (config.toml), KPI cards, sidebar menu, interactive Vega-Lite charts (no new dependency), formatted tables;
+  UI code split into media_sentiment/ui (i18n, theme, charts, components).
+- Section switcher instead of tabs for chart sections (charts in initially hidden tabs could stay blank).
 ## 3.1.0 (2026-11-12)
 - Aspect dictionary v2 with exclusion rules and keyword evidence (v1 kept for comparison); review-level aspect statistics.
 - VADER extended with game-domain terms; the engine actually used is shown and stored.

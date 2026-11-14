@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from .models import UNCERTAIN, UNSUPPORTED
+from .ui.i18n import ASPECTS as ASPECT_UK
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -244,16 +245,16 @@ class RiskConfig:
 
 
 ASPECT_ACTIONS = {
-    "Technical Performance": "Investigate performance complaints (frame rate, loading, hardware-specific reports) and cross-check with telemetry.",
-    "Bugs & Stability": "Triage the most frequently reported crashes/bugs and check them against the issue tracker before the next patch.",
-    "Price & Monetization": "Review the pricing- and monetization-related complaints (value for money, in-game purchases) for patterns by playtime.",
-    "Multiplayer & Networking": "Check server stability, matchmaking and netcode reports against online service metrics.",
-    "Gameplay & Mechanics": "Review gameplay/mechanics feedback with design leads to see whether complaints cluster around specific systems.",
-    "Story & Narrative": "Read representative story/narrative criticism to judge whether it reflects pacing, writing or expectation mismatch.",
-    "Graphics & Visuals": "Examine visual-quality feedback for platform/settings-specific issues.",
-    "Audio & Soundtrack": "Check audio-related complaints (mixing, missing sounds, voice acting) for fixable issues.",
-    "Controls & UI": "Review control and UI feedback; consider usability testing of the flagged screens.",
-    "Content & Replayability": "Review content-volume and replayability feedback against the roadmap.",
+    "Technical Performance": "Перевірити скарги на продуктивність (частота кадрів, завантаження, проблеми на окремих конфігураціях) і зіставити їх із телеметрією.",
+    "Bugs & Stability": "Відібрати найчастіші повідомлення про збої та баги й звірити їх із трекером помилок перед наступним патчем.",
+    "Price & Monetization": "Проаналізувати скарги на ціну й внутрішньоігрові покупки та їх зв'язок з ігровим часом.",
+    "Multiplayer & Networking": "Перевірити стабільність серверів, матчмейкінг і мережевий код за метриками онлайн-сервісів.",
+    "Gameplay & Mechanics": "Обговорити відгуки про геймплей із геймдизайнерами: чи зосереджені скарги на конкретних механіках.",
+    "Story & Narrative": "Прочитати типові критичні відгуки про сюжет, щоб зрозуміти, чи йдеться про темп, сценарій або очікування гравців.",
+    "Graphics & Visuals": "Перевірити відгуки про графіку на прив'язку до платформ і налаштувань.",
+    "Audio & Soundtrack": "Перевірити скарги на звук (зведення, відсутні звуки, озвучення).",
+    "Controls & UI": "Переглянути відгуки про керування та інтерфейс; за потреби провести юзабіліті-тестування.",
+    "Content & Replayability": "Зіставити відгуки про обсяг контенту та реіграбельність із планом оновлень.",
 }
 
 
@@ -271,34 +272,34 @@ def assess(kpis: dict, stats: pd.DataFrame, cfg: RiskConfig | None = None) -> As
     n = kpis["n_classified"]
     warns = []
     if kpis.get("uncertain_share", 0) > cfg.max_uncertain_share:
-        warns.append(f"{kpis['uncertain_share']:.0%} of predictions are Uncertain; shares below describe only the confident subset.")
+        warns.append(f"{kpis['uncertain_share']:.0%} прогнозів невизначені; частки нижче описують лише впевнено класифіковані відгуки.")
     if n < cfg.min_reviews:
         return Assessment("insufficient_evidence",
-                          f"Insufficient evidence: only {n} classified reviews (minimum {cfg.min_reviews}).",
-                          [f"{n} classified reviews; configured minimum is {cfg.min_reviews}."],
-                          ["Collect more reviews before drawing conclusions."], warns)
+                          f"Недостатньо даних: лише {n} класифікованих відгуків (потрібно щонайменше {cfg.min_reviews}).",
+                          [f"Класифіковано {n} відгуків; мінімум — {cfg.min_reviews}."],
+                          ["Зберіть більше відгуків, перш ніж робити висновки."], warns)
     neg = kpis.get("negative_share", float("nan"))
     lo, hi = kpis.get("negative_share_ci95", (float("nan"), float("nan")))
-    basis = [f"Negative share of classified reviews: {neg:.1%} (95% Wilson CI {lo:.1%}-{hi:.1%}, n={n}).",
-             f"Heuristic thresholds (configurable, not empirically derived): watch > {cfg.watch_negative:.0%}, elevated > {cfg.elevated_negative:.0%}, "
-             "applied to the LOWER confidence bound."]
+    basis = [f"Частка негативних серед класифікованих: {neg:.1%} (95 % ДІ Вільсона {lo:.1%}–{hi:.1%}, n = {n}).",
+             f"Евристичні пороги (налаштовуються): увага > {cfg.watch_negative:.0%}, підвищений > {cfg.elevated_negative:.0%}; "
+             "застосовуються до НИЖНЬОЇ межі довірчого інтервалу."]
     if lo > cfg.elevated_negative:
-        level, head = "elevated", "Elevated negative-sentiment indicator"
+        level, head = "elevated", "Підвищений рівень негативу"
     elif lo > cfg.watch_negative:
-        level, head = "watch", "Moderately elevated negative-sentiment indicator"
+        level, head = "watch", "Помірно підвищений рівень негативу"
     else:
-        level, head = "no_elevated_indicator", "No elevated negative-sentiment indicator"
+        level, head = "no_elevated_indicator", "Підвищеного рівня негативу не виявлено"
     recs = []
     crit = top_aspects(stats, "criticized", 3).query("negative_share >= 0.3") if len(stats) else stats
     for _, r in crit.iterrows():
-        basis.append(f"Aspect '{r['aspect']}': {r['negative_share']:.0%} negative across {int(r['mentions'])} mentions "
-                     f"(CI {r['negative_ci_low']:.0%}-{r['negative_ci_high']:.0%}).")
-        recs.append(ASPECT_ACTIONS.get(r["aspect"], f"Review feedback about '{r['aspect']}'."))
+        basis.append(f"Аспект «{ASPECT_UK.get(r['aspect'], r['aspect'])}»: {r['negative_share']:.0%} негативних серед {int(r['mentions'])} відгуків зі згадкою "
+                     f"(ДІ {r['negative_ci_low']:.0%}–{r['negative_ci_high']:.0%}).")
+        recs.append(ASPECT_ACTIONS.get(r["aspect"], f"Переглянути відгуки про аспект «{r['aspect']}»."))
     unreliable = stats[~stats["reliable"]]["aspect"].tolist() if len(stats) else []
     if unreliable:
-        warns.append(f"Aspects with fewer than {cfg.min_aspect_mentions} mentions are not ranked: {', '.join(unreliable)}.")
+        warns.append(f"Аспекти з менш ніж {cfg.min_aspect_mentions} згадками не ранжуються: {', '.join(ASPECT_UK.get(a, a) for a in unreliable)}.")
     if not recs:
-        recs.append("No aspect has enough evidence to support a specific recommendation; continue routine monitoring.")
-    warns.append("This is a sentiment indicator from automated text classification, not a measure of business risk. "
-                 "Steam's recommend flag and model predictions are proxies for sentiment.")
+        recs.append("Жоден аспект не має достатньо даних для конкретної рекомендації; продовжуйте моніторинг.")
+    warns.append("Це індикатор тональності за автоматичною класифікацією тексту, а не оцінка бізнес-ризику. "
+                 "Рекомендація Steam і прогнози моделі — лише наближення до тональності.")
     return Assessment(level, head, basis, recs, warns)

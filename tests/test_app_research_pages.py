@@ -45,9 +45,10 @@ def with_bundle(bundle, monkeypatch, tmp_path):
     return bundle
 
 
-@pytest.mark.parametrize("page", ["Start", "Experiments", "Game comparison", "Methodology"])
-def test_research_pages_with_bundle(monkeypatch, with_bundle, page):
-    fake = run_app(monkeypatch, page)
+@pytest.mark.parametrize("page,session", [("home", {}), ("compare", {}), ("compare", {"cmp_heat": "cov"}), ("results", {"res_src": "demo"})]
+                         + [("experiments", {"exp_section": s}) for s in ("data", "e1", "e2", "e3", "method", "rerun")])
+def test_research_pages_with_bundle(monkeypatch, with_bundle, page, session):
+    fake = run_app(monkeypatch, page, session=session)
     assert not any(k == "error" for k, _ in fake.messages)
 
 
@@ -55,13 +56,13 @@ def test_demo_models_are_listed_and_usable(monkeypatch, with_bundle):
     from media_sentiment import models as M
     ms = M.list_models()
     assert ms and all(m["_origin"] == "demo" for m in ms) and ms[0]["dataset"]["kind"] == "real"
-    fake = run_app(monkeypatch, "Single review", clicks={"Analyse"}, session={"single_text": "The story is excellent, but the game crashes constantly."})
+    fake = run_app(monkeypatch, "single", clicks={"Аналізувати"}, session={"single_text": "The story is excellent, but the game crashes constantly."})
     assert any(k in ("success", "error", "warning") for k, _ in fake.messages)
 
 
 def test_start_tour_button_navigates(monkeypatch, with_bundle):
-    fake = run_app(monkeypatch, "Start", clicks={"2. Compare games"})
-    assert fake.session_state.get("nav") == "Game comparison"
+    fake = run_app(monkeypatch, "home", clicks={"Відкрити"})
+    assert fake.session_state.get("_goto") in {"results", "compare", "single", "experiments"}
 
 
 @pytest.fixture()
@@ -81,13 +82,13 @@ def two_games(predictor):
 
 
 def test_game_comparison_from_runs(monkeypatch, two_games):
-    fake = run_app(monkeypatch, "Game comparison", session={"cmp_src": "My analysis runs", "cmp_runs": [r for _, r in two_games]})
+    fake = run_app(monkeypatch, "compare", session={"cmp_src": "mine", "cmp_runs": [r for _, r in two_games]})
     assert not any(k == "error" for k, _ in fake.messages)
 
 
 def test_experiment_rerun_in_app(monkeypatch, two_games):
     from media_sentiment.storage import Store
-    fake = run_app(monkeypatch, "Experiments", clicks={"Run E1 on selected datasets"})
+    fake = run_app(monkeypatch, "experiments", clicks={"Запустити E1"}, session={"exp_section": "rerun"})
     assert fake.session_state.get("e1_inapp") is not None and len(Store().list_experiments()) == 1
     s = fake.session_state["e1_inapp"]["summary"]
     assert set(s["split"]) == {"random", "logo"}
@@ -98,11 +99,11 @@ def test_annotation_save_and_evaluate(monkeypatch, two_games):
     dsid = two_games[0][0]
     s = {"ann_ds": dsid}
     for _ in range(3):
-        fake = run_app(monkeypatch, "Annotation", clicks={"Save and next"}, session=s)
+        fake = run_app(monkeypatch, "annotation", clicks={"Зберегти й далі"}, session=s)
         s = {k: v for k, v in fake.session_state.items() if k == "ann_ds"}
     ann = Store().get_annotations(dsid)
     assert len(ann) == 3 and ann["review_id"].nunique() == 3 and set(ann["overall"]) == {"Positive"}
-    fake = run_app(monkeypatch, "Annotation", session=s)
+    fake = run_app(monkeypatch, "annotation", session=s)
     assert not any(k == "error" for k, _ in fake.messages)
 
 

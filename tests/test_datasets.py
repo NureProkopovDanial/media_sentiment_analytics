@@ -37,7 +37,7 @@ def test_prepare_counts_missing_duplicates_invalid():
     s = p.summary
     assert s["missing_reviews"] == 2 and s["duplicate_reviews"] == 1 and s["invalid_labels"] == 1
     assert s["rows_kept"] == 4 and s["unprocessable_rows"] == 1          # '???'
-    assert any("unrecognised" in w for w in p.warnings)
+    assert any("нерозпізнані" in w for w in p.warnings)
 
 
 def test_prepare_requires_text_column():

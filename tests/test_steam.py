@@ -100,15 +100,15 @@ def test_retry_recovers():
     assert len(S.fetch_reviews("730", session=sess, sleep=nosleep).df) == 1
 
 
-@pytest.mark.parametrize("resp,msg", [(Resp(403), "refused"), (Resp(302), "redirected"), (Resp(200, bad_json=True), "malformed"),
-                                      (Resp(404), "Unexpected")])
+@pytest.mark.parametrize("resp,msg", [(Resp(403), "відмовив"), (Resp(302), "перенаправив"), (Resp(200, bad_json=True), "пошкоджену"),
+                                      (Resp(404), "Неочікувана")])
 def test_error_mapping(resp, msg):
     with pytest.raises(S.SteamError, match=msg):
         S.fetch_reviews("730", session=Sess([resp]), sleep=nosleep)
 
 
 def test_network_failure_message():
-    with pytest.raises(S.SteamError, match="Network"):
+    with pytest.raises(S.SteamError, match="мережі"):
         S.fetch_reviews("730", session=Sess([requests.Timeout()] * 3), sleep=nosleep)
 
 

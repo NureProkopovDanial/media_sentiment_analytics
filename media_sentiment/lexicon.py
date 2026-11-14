@@ -51,7 +51,7 @@ class Scorer(Protocol):
 
 
 class LexiconScorer:
-    name = "built-in heuristic lexicon (VADER not installed; unvalidated)"
+    name = "вбудований евристичний словник (VADER не встановлено)"
 
     def compound(self, text: str) -> float:
         text = re.sub(r"\b(\w+)-free\b", r" flawless ", text.lower().replace("’", "'"))
@@ -102,7 +102,7 @@ class VaderScorer:
             ver = version("vaderSentiment")
         except Exception:  # noqa: BLE001  metadata missing in unusual installs
             ver = "?"
-        self.name = f"VADER {ver} + {len(added)} game-domain terms"
+        self.name = f"VADER {ver} + {len(added)} ігрових термінів"
 
     def compound(self, text: str) -> float:
         return float(self._a.polarity_scores(text)["compound"])
@@ -127,5 +127,5 @@ def scorer_status() -> dict:
     """What engine is actually used - shown in the UI and stored with every analysis run."""
     s = get_scorer()
     return {"name": s.name, "is_vader": isinstance(s, VaderScorer),
-            "note": ("vaderSentiment is installed and used." if isinstance(s, VaderScorer) else
-                     "vaderSentiment is NOT installed: the built-in heuristic lexicon is used instead (not VADER).")}
+            "note": ("Використовується бібліотека vaderSentiment." if isinstance(s, VaderScorer) else
+                     "vaderSentiment не встановлено: використовується вбудований евристичний словник (це не VADER).")}

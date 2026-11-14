@@ -73,8 +73,8 @@ def test_assessment_uses_lower_bound_and_aspects():
     # 35% negative has lower bound ~29% -> only 'watch': the CI, not the point estimate, drives the level
     k35 = A.compute_kpis(frame(["Negative"] * 70 + ["Positive"] * 130), ["Negative", "Positive"])
     assert A.assess(k35, A.aspect_stats(asp.head(0), 200)).level == "watch"
-    assert any("crash" in r.lower() or "bug" in r.lower() for r in a.recommendations)
-    assert any("not a measure of business risk" in w for w in a.warnings)
+    assert any("збо" in r.lower() or "баг" in r.lower() for r in a.recommendations)
+    assert any("не оцінка бізнес-ризику" in w for w in a.warnings)
 
 
 def test_assessment_thresholds_configurable():

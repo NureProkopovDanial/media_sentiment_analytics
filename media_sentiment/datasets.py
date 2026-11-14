@@ -40,10 +40,10 @@ def read_table(raw: bytes, filename: str) -> pd.DataFrame:
     """Parse CSV/TSV/JSON/JSONL bytes safely (never executes content). Enforces size and row limits."""
     s = get_settings()
     if len(raw) > s.max_upload_mb * 1024 * 1024:
-        raise DatasetError(f"File is larger than the {s.max_upload_mb} MB limit.")
+        raise DatasetError(f"Файл більший за дозволені {s.max_upload_mb} МБ.")
     name = filename.lower()
     if not name.endswith((".csv", ".tsv", ".txt", ".json", ".jsonl", ".ndjson")):
-        raise DatasetError("Unsupported file format. Use CSV, TSV, JSON or JSONL.")
+        raise DatasetError("Непідтримуваний формат файлу. Використайте CSV, TSV, JSON або JSONL.")
     last_err: Exception | None = None
     for enc in ENCODINGS:
         try:
@@ -63,13 +63,13 @@ def read_table(raw: bytes, filename: str) -> pd.DataFrame:
                 sep = "\t" if name.endswith(".tsv") else None
                 df = pd.read_csv(io.StringIO(text), sep=sep, engine="python", nrows=s.max_rows + 1)
         except (ValueError, pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
-            raise DatasetError(f"Could not parse the file: {exc}") from exc
+            raise DatasetError(f"Не вдалося прочитати файл: {exc}") from exc
         if df.empty:
-            raise DatasetError("The file contains no rows.")
+            raise DatasetError("Файл не містить жодного рядка.")
         if len(df) > s.max_rows:
-            raise DatasetError(f"File has more than the configured maximum of {s.max_rows:,} rows.")
+            raise DatasetError(f"Файл містить більше за дозволені {s.max_rows:,} рядків.")
         return df
-    raise DatasetError(f"Could not decode the file with any supported encoding ({last_err}).")
+    raise DatasetError(f"Не вдалося визначити кодування файлу ({last_err}).")
 
 
 def suggest_mapping(df: pd.DataFrame) -> dict[str, str | None]:
@@ -114,7 +114,7 @@ def prepare_dataset(df: pd.DataFrame, mapping: dict[str, str | None], *, drop_du
     """
     text_col = mapping.get("text")
     if not text_col or text_col not in df.columns:
-        raise DatasetError(f"Review-text column not found. Available columns: {list(df.columns)}")
+        raise DatasetError(f"Не знайдено колонку з текстом відгуку. Наявні колонки: {list(df.columns)}")
     s = get_settings()
     warnings: list[str] = []
     out = pd.DataFrame(index=df.index)
@@ -131,7 +131,7 @@ def prepare_dataset(df: pd.DataFrame, mapping: dict[str, str | None], *, drop_du
         out["label"] = df[label_col].map(normalise_label)
         invalid_labels = int((out["label"].isna() & df[label_col].notna()).sum())
         if invalid_labels:
-            warnings.append(f"{invalid_labels} rows have unrecognised label values and were treated as unlabeled.")
+            warnings.append(f"{invalid_labels} рядків мають нерозпізнані мітки і вважаються нерозміченими.")
     else:
         out["label"] = None
 
@@ -163,9 +163,9 @@ def prepare_dataset(df: pd.DataFrame, mapping: dict[str, str | None], *, drop_du
     langs = out["language_guess"].value_counts().to_dict()
     non_en = sum(v for k, v in langs.items() if k not in ("en", "unknown"))
     if non_en / max(len(out), 1) > 0.2:
-        warnings.append("More than 20% of reviews do not look English; the bundled models are English-only (unvalidated elsewhere).")
+        warnings.append("Понад 20 % відгуків, схоже, не англійською; моделі навчено лише на англійських текстах.")
     if int(out["truncated"].sum()):
-        warnings.append(f"{int(out['truncated'].sum())} reviews exceed {s.max_text_chars} characters and will be truncated for inference.")
+        warnings.append(f"{int(out['truncated'].sum())} відгуків довші за {s.max_text_chars} символів і будуть обрізані.")
     ts_ok = bool(out["published_at"].notna().any()) if "published_at" in out else False
     summary = {
         "rows_raw": n_raw,
@@ -186,7 +186,7 @@ def prepare_dataset(df: pd.DataFrame, mapping: dict[str, str | None], *, drop_du
         "fingerprint": fingerprint(out),
     }
     if len(out) == 0:
-        raise DatasetError("No valid reviews remain after removing empty rows.")
+        raise DatasetError("Після видалення порожніх рядків не залишилося жодного відгуку.")
     return PreparedDataset(out.drop(columns=["_key"]), summary, warnings)
 
 
@@ -206,7 +206,7 @@ def near_duplicate_pairs(train_texts: list[str], test_texts: list[str], threshol
     if not train_texts or not test_texts:
         return 0
     if len(train_texts) > max_items or len(test_texts) > max_items:
-        raise DatasetError("Near-duplicate check skipped: dataset too large for the brute-force implementation.")
+        raise DatasetError("Перевірку майже-дублікатів пропущено: набір завеликий.")
     vec = TfidfVectorizer(ngram_range=(1, 2), min_df=1)
     a = vec.fit_transform(train_texts)
     b = vec.transform(test_texts)
@@ -224,9 +224,9 @@ def make_splits(df: pd.DataFrame, val_size: float = 0.15, test_size: float = 0.1
     seed = get_settings().random_state if seed is None else seed
     lab = df[(df["label"].notna()) & (df["status"] == OK)].copy()
     if lab["label"].nunique() < 2:
-        raise DatasetError("Need at least two label classes to train and evaluate a model.")
+        raise DatasetError("Для навчання потрібні щонайменше два класи міток.")
     if lab["label"].value_counts().min() < 10:
-        raise DatasetError("Each class needs at least 10 labeled reviews for a train/validation/test split.")
+        raise DatasetError("Кожен клас має містити щонайменше 10 розмічених відгуків.")
     rest, test = train_test_split(lab, test_size=test_size, random_state=seed, stratify=lab["label"])
     train, val = train_test_split(rest, test_size=val_size / (1 - test_size), random_state=seed, stratify=rest["label"])
     keys = set(train["text"].map(normalised_key))

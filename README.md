@@ -20,7 +20,7 @@ What is implemented, partly implemented or future work is listed honestly in [`d
 python -m pip install -r requirements.txt
 streamlit run app.py
 ```
-Python 3.10–3.12. Open http://localhost:8501 — the **Start** page has a 5-minute tour.
+Python 3.10–3.12. Open http://localhost:8501. The interface is in Ukrainian; the home page offers a one-step Steam analysis and demo results.
 
 ## Reproduce the research results (one command)
 
@@ -56,9 +56,10 @@ depend on Steam being reachable.
 ## Project layout
 
 ```
-app.py                       Streamlit UI (12 pages)
+app.py                       Streamlit UI (9 pages, Ukrainian)
 media_sentiment/             package: preprocessing, datasets, models, aspects, lexicon, steam, storage, analysis,
                              analytics, experiments, annotation, plots, report, explain, filtering, config
+media_sentiment/ui/          UI layer: i18n (Ukrainian vocabulary), theme (colours/CSS), charts (Vega-Lite), components
 scripts/                     collect_steam_corpus.py, run_experiments.py, make_report.py, run_all.py, train.py, prepare_imdb.py
 config/corpus_games.json     games of the research corpus
 results/  demo_models/       committed research outputs (no review texts)

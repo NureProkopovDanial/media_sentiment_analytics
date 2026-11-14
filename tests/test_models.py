@@ -104,7 +104,7 @@ def test_explanations_for_every_model(splits, kind):
     assert e["method"] and (e["supporting"] or e["opposing"])
     if kind == "rf":
         assert "occlusion" in e["method"]
-    assert any("causal" in n for n in e["notes"])
+    assert any("причинно" in n for n in e["notes"])
 
 
 def test_logreg_explanation_signs(splits):

@@ -20,13 +20,14 @@ from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, S
 from xml.sax.saxutils import escape  # noqa: E402
 
 from .analytics import Assessment  # noqa: E402
+from .ui.i18n import ASPECTS as ASPECT_UK, SENTIMENT as SENT_UK  # noqa: E402
 
 LIMITATIONS = [
-    "Predictions come from statistical text classifiers; reported shares are model outputs, not ground truth.",
-    "Steam's recommend / not-recommend flag is a proxy for sentiment and can disagree with the review text.",
-    "Aspect analysis is a keyword-and-lexicon baseline, not a trained contextual ABSA model; it can miss implicit aspects and sarcasm.",
-    "Models are English-only and unvalidated for other languages.",
-    "Confidence values are only interpretable when calibration error is low (see model card).",
+    "Прогнози отримано статистичними класифікаторами тексту; наведені частки — результат моделі, а не істина.",
+    "Рекомендація Steam («рекомендую / не рекомендую») лише наближено відображає тональність і може не збігатися з текстом.",
+    "Аспектний аналіз — словниковий метод, а не навчена контекстна модель ABSA; він може пропускати неявні згадки та сарказм.",
+    "Моделі навчено лише на англійських відгуках; для інших мов якість не перевірялася.",
+    "Значення впевненості коректно інтерпретувати лише за низької похибки калібрування (ECE).",
 ]
 
 
@@ -50,22 +51,24 @@ def _chart(fig) -> Image:
 
 
 def sentiment_chart(kpis: dict, classes: list[str]):
-    labels = classes + ["Uncertain", "Unsupported"]
+    keys = classes + ["Uncertain", "Unsupported"]
     vals = [kpis.get(f"n_{c.lower()}", 0) for c in classes] + [kpis["n_uncertain"], kpis["n_unsupported"]]
     fig, ax = plt.subplots(figsize=(7, 3))
-    ax.bar(labels, vals, color=["#2a7f62" if l == "Positive" else "#b5483a" if l == "Negative" else "#8a8a8a" for l in labels])
-    ax.set_ylabel("Number of reviews")
-    ax.set_title("Predicted sentiment distribution")
+    ax.bar([SENT_UK.get(k, k) for k in keys], vals,
+           color=["#2E9E6B" if k == "Positive" else "#E0524D" if k == "Negative" else "#F2A93B" if k == "Uncertain" else "#9AA5B8" for k in keys])
+    ax.set_ylabel("Кількість відгуків")
+    ax.set_title("Розподіл тональності (прогноз моделі)")
     return _chart(fig)
 
 
 def aspect_chart(stats: pd.DataFrame):
     s = stats.sort_values("mentions").tail(10)
+    names = [ASPECT_UK.get(a, a) for a in s["aspect"]]
     fig, ax = plt.subplots(figsize=(7, 3.4))
-    ax.barh(s["aspect"], s["positive_share"] * 100, color="#2a7f62", label="Positive")
-    ax.barh(s["aspect"], s["negative_share"] * 100, left=s["positive_share"] * 100, color="#b5483a", label="Negative")
-    ax.set_xlabel("% of aspect mentions (remainder neutral)")
-    ax.set_title("Aspect sentiment (mentions only)")
+    ax.barh(names, s["positive_share"] * 100, color="#2E9E6B", label="Позитивні")
+    ax.barh(names, s["negative_share"] * 100, left=s["positive_share"] * 100, color="#E0524D", label="Негативні")
+    ax.set_xlabel("% відгуків, що згадують аспект (решта — нейтральні)")
+    ax.set_title("Тональність за аспектами")
     ax.legend(loc="lower right", fontsize=7)
     return _chart(fig)
 
@@ -87,55 +90,55 @@ def build_pdf(*, title: str, dataset: dict, run: dict, model_meta: dict, filters
                                ("VALIGN", (0, 0), (-1, -1), "TOP")]))
         return t
 
-    el = [P(title, h1), P(f"Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M UTC}", small), Spacer(1, 8), P("1. Data and model", h2)]
+    el = [P(title, h1), P(f"Сформовано {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", small), Spacer(1, 8), P("1. Дані та модель", h2)]
     syn = model_meta.get("dataset", {}).get("kind") == "synthetic_fixture"
-    el.append(table([["Item", "Value"],
-        ["Dataset", f"{dataset['name']} ({dataset['dataset_id']})"], ["Source", dataset["source"]],
-        ["Product", f"{dataset.get('product_name') or '-'} (id {dataset.get('product_id') or '-'})"],
-        ["Media category", dataset.get("media_category") or "-"], ["Analysis run", run["run_id"]],
-        ["Model", f"{model_meta['name']} - version {model_meta['model_id']}"],
-        ["Abstention threshold", f"{run.get('threshold')}"], ["Aspect profile / scorer", f"{run.get('aspect_profile')} / {run.get('scorer')}"],
-        ["Active filters", json.dumps(filters, default=str) if filters else "none"],
-        ["Reviews analysed", f"{kpis['n_reviews']:,} ({kpis['n_classified']:,} classified)"]], [4.5 * cm, 12 * cm]))
+    el.append(table([["Параметр", "Значення"],
+        ["Набір даних", f"{dataset['name']} ({dataset['dataset_id']})"], ["Джерело", dataset["source"]],
+        ["Продукт", f"{dataset.get('product_name') or '-'} (id {dataset.get('product_id') or '-'})"],
+        ["Категорія", dataset.get("media_category") or "-"], ["Запуск аналізу", run["run_id"]],
+        ["Модель", f"{model_meta['name']} — версія {model_meta['model_id']}"],
+        ["Поріг відмови", f"{run.get('threshold')}"], ["Профіль аспектів / рушій", f"{run.get('aspect_profile')} / {run.get('scorer')}"],
+        ["Фільтри", json.dumps(filters, default=str, ensure_ascii=False) if filters else "немає"],
+        ["Проаналізовано відгуків", f"{kpis['n_reviews']:,} (класифіковано {kpis['n_classified']:,})"]], [4.5 * cm, 12 * cm]))
     if syn:
-        el.append(P("WARNING: this model was trained on a synthetic development fixture. Its metrics are not evidence of real-world accuracy.", body))
-    el += [P("2. Sentiment results", h2), sentiment_chart(kpis, classes)]
-    rows = [["Metric", "Value"]]
+        el.append(P("УВАГА: модель навчено на синтетичних даних для розробки; її метрики не свідчать про якість на реальних відгуках.", body))
+    el += [P("2. Тональність відгуків", h2), sentiment_chart(kpis, classes)]
+    rows = [["Показник", "Значення"]]
     for c in classes:
         lo, hi = kpis[f"{c.lower()}_share_ci95"]
-        rows.append([f"{c} share (of classified)", f"{kpis[f'{c.lower()}_share']:.1%} (95% CI {lo:.1%}-{hi:.1%})"])
-    rows += [["Uncertain share (of all)", f"{kpis['uncertain_share']:.1%}"], ["Unsupported inputs", str(kpis["n_unsupported"])]]
+        rows.append([f"{SENT_UK.get(c, c)}: частка серед класифікованих", f"{kpis[f'{c.lower()}_share']:.1%} (95 % ДІ {lo:.1%}–{hi:.1%})"])
+    rows += [["Невизначені (від усіх)", f"{kpis['uncertain_share']:.1%}"], ["Непридатні тексти", str(kpis["n_unsupported"])]]
     if kpis.get("label_agreement"):
         la = kpis["label_agreement"]
-        rows.append(["Agreement with supplied labels", f"{la['accuracy']:.1%} on {la['n']} reviews (proxy labels may be imperfect)"])
+        rows.append(["Збіг із наданими мітками", f"{la['accuracy']:.1%} на {la['n']} відгуках (мітки — лише наближення)"])
     el.append(table(rows, [6 * cm, 10.5 * cm]))
     if trend_df is not None and len(trend_df):
         fig, ax = plt.subplots(figsize=(7, 2.8))
         ax.plot(trend_df["period"], trend_df["negative_share"] * 100, marker="o", color="#b5483a")
-        ax.set_ylabel("% negative"); ax.set_title("Negative share over time (review publication dates)")
+        ax.set_ylabel("% негативних"); ax.set_title("Частка негативних відгуків у часі")
         fig.autofmt_xdate()
         el.append(_chart(fig))
-    el.append(P("3. Aspect-level findings (keyword baseline)", h2))
+    el.append(P("3. Аспекти (словниковий метод)", h2))
     if len(stats):
         el.append(aspect_chart(stats))
-        el.append(table([["Aspect", "Mentions", "Coverage", "% pos", "% neg", "Reliable (n>=30)"]] +
-                        [[r.aspect, int(r.mentions), f"{r.coverage:.1%}", f"{r.positive_share:.0%}", f"{r.negative_share:.0%}",
-                          "yes" if r.reliable else "NO - too few"] for r in stats.itertuples()]))
+        el.append(table([["Аспект", "Відгуків зі згадкою", "Охоплення", "% позит.", "% негат.", "Надійно (n ≥ 30)"]] +
+                        [[ASPECT_UK.get(r.aspect, r.aspect), int(r.mentions), f"{r.coverage:.1%}", f"{r.positive_share:.0%}",
+                          f"{r.negative_share:.0%}", "так" if r.reliable else "ні — замало"] for r in stats.itertuples()]))
         for asp, ex in (excerpts or {}).items():
             for e in ex[:2]:
-                el.append(P(f"[{asp}] \"{e}\"", small))
+                el.append(P(f"[{ASPECT_UK.get(asp, asp)}] «{e}»", small))
     else:
-        el.append(P("No aspect mentions were recorded for this run.", body))
-    el += [PageBreak(), P("4. Preliminary assessment", h2), P(assessment.headline, ParagraphStyle("hl", parent=body, fontName=fb, fontSize=11))]
-    el += [P("Basis:", body)] + [P(f"• {b}", body) for b in assessment.basis]
-    el += [Spacer(1, 4), P("Evidence-linked suggestions:", body)] + [P(f"{i}. {r}", body) for i, r in enumerate(assessment.recommendations, 1)]
+        el.append(P("У цьому запуску не знайдено згадок аспектів.", body))
+    el += [PageBreak(), P("4. Попередня оцінка", h2), P(assessment.headline, ParagraphStyle("hl", parent=body, fontName=fb, fontSize=11))]
+    el += [P("Підстави:", body)] + [P(f"• {b}", body) for b in assessment.basis]
+    el += [Spacer(1, 4), P("Рекомендації:", body)] + [P(f"{i}. {r}", body) for i, r in enumerate(assessment.recommendations, 1)]
     el += [P(f"⚠ {w}", small) for w in assessment.warnings]
-    el += [P("5. Methodological limitations", h2)] + [P(f"• {l}", body) for l in LIMITATIONS]
+    el += [P("5. Обмеження методики", h2)] + [P(f"• {l}", body) for l in LIMITATIONS]
     m = model_meta.get("metrics", {})
     if m and not syn:
-        el += [P("6. Model card (held-out test split)", h2),
-               P(f"Accuracy {m['accuracy']:.3f} (95% CI {m['accuracy_ci95'][0]:.3f}-{m['accuracy_ci95'][1]:.3f}), macro-F1 {m['macro_f1']:.3f}, "
-                 f"n_test={m['n_eval']}; dataset: {model_meta['dataset'].get('name')} fingerprint {model_meta['dataset'].get('fingerprint')}.", body)]
+        el += [P("6. Картка моделі (тестова вибірка)", h2),
+               P(f"Accuracy {m['accuracy']:.3f} (95 % ДІ {m['accuracy_ci95'][0]:.3f}–{m['accuracy_ci95'][1]:.3f}), macro-F1 {m['macro_f1']:.3f}, "
+                 f"тестових відгуків: {m['n_eval']}; набір даних: {model_meta['dataset'].get('name')}.", body)]
     buf = BytesIO()
     SimpleDocTemplate(buf, pagesize=A4, topMargin=1.6 * cm, bottomMargin=1.6 * cm, title=title).build(el)
     return buf.getvalue()

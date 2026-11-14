@@ -17,6 +17,7 @@ OVERALL = ["Positive", "Negative", "Mixed", "Neutral", "Unclear"]
 ASPECT_SENTIMENTS = ["Positive", "Negative", "Mixed / neutral"]
 LIMITATION = ("Single annotator: no inter-annotator agreement can be computed; labels reflect one person's reading. "
               "The sample is small, so intervals are wide. System output was hidden during annotation.")
+LIMITATION_UK = ("Обмеження: один анотатор (міжанотаторську згоду обчислити неможливо), невелика вибірка — широкі довірчі інтервали.")
 
 
 def draw_sample(reviews: pd.DataFrame, n: int = 120, seed: int = 42) -> list[str]:

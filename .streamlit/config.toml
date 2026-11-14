@@ -11,4 +11,15 @@ toolbarMode = "viewer"
 
 [theme]
 base = "light"
-primaryColor = "#3b6ea8"
+primaryColor = "#4361EE"
+backgroundColor = "#F6F7FB"
+secondaryBackgroundColor = "#EEF1F7"
+textColor = "#1F2937"
+font = "sans-serif"
+baseRadius = "medium"
+borderColor = "#E5E8F0"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F4FA"

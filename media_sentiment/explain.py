@@ -34,12 +34,12 @@ def explain_local(pipe, text: str, top_k: int = 8) -> dict:
     classes = list(clf.classes_)
     vec = tfidf.transform([text])
     if vec.nnz == 0:
-        return {"method": None, "supporting": [], "opposing": [], "notes": ["No known vocabulary."]}
+        return {"method": None, "supporting": [], "opposing": [], "notes": ["Жодного відомого моделі слова."]}
     proba = clf.predict_proba(vec)[0]
     pred_i = int(proba.argmax())
     names = tfidf.get_feature_names_out()
     idx = vec.nonzero()[1]
-    notes = ["Explanations describe how the model scores features; they are not evidence of causality."]
+    notes = ["Пояснення показує, як модель оцінює ознаки; це не доказ причинно-наслідкового зв'язку."]
     scores = None
     method = scope = None
     if len(classes) == 2:
@@ -47,13 +47,13 @@ def explain_local(pipe, text: str, top_k: int = 8) -> dict:
         coef = _linear_coef(clf)
         if coef is not None and coef.shape[0] == 1:
             scores = {names[i]: float(vec[0, i] * coef[0, i]) * sign for i in idx}
-            method = "linear coefficient x TF-IDF" + (" (averaged over calibration folds)" if not hasattr(clf, "coef_") else "")
-            scope = "local (exact for the linear score)"
+            method = "коефіцієнт лінійної моделі × TF-IDF" + (" (усереднено за фолдами калібрування)" if not hasattr(clf, "coef_") else "")
+            scope = "локальне (точне для лінійної оцінки)"
         elif hasattr(clf, "feature_log_prob_"):
             d = clf.feature_log_prob_[1] - clf.feature_log_prob_[0]
             scores = {names[i]: float(vec[0, i] * d[i]) * sign for i in idx}
-            method = "Naive Bayes log-likelihood ratio x TF-IDF"
-            scope = "local (log-odds contribution; ignores class prior)"
+            method = "відношення логарифмів правдоподібності Naive Bayes × TF-IDF"
+            scope = "локальне (внесок у log-odds без апріорної ймовірності)"
     if scores is None:
         base = proba[pred_i]
         scores = {}
@@ -61,9 +61,9 @@ def explain_local(pipe, text: str, top_k: int = 8) -> dict:
             v = vec.copy().tolil()
             v[0, i] = 0
             scores[names[i]] = float(base - clf.predict_proba(v.tocsr())[0][pred_i])
-        method = "occlusion (drop one feature, measure change in predicted-class probability)"
-        scope = "local, model-agnostic"
-        notes.append("Random Forest global feature importances are intentionally not shown as a local explanation.")
+        method = "occlusion (вилучення ознаки та зміна ймовірності прогнозованого класу)"
+        scope = "локальне, не залежить від типу моделі"
+        notes.append("Глобальна важливість ознак Random Forest свідомо не використовується як локальне пояснення.")
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
     sup = [(w, s) for w, s in ranked if s > 1e-9][:top_k]
     opp = [(w, s) for w, s in reversed(ranked) if s < -1e-9][:top_k]

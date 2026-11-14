@@ -27,11 +27,11 @@ NO_LETTERS = "no_letters"
 UNKNOWN_VOCAB = "unknown_vocabulary"
 TOO_SHORT = "too_short"
 STATUS_MESSAGES = {
-    OK: "Input is processable.",
-    EMPTY: "The review is empty.",
-    NO_LETTERS: "The review contains no letters (only punctuation, numbers or symbols).",
-    UNKNOWN_VOCAB: "None of the words are in the model vocabulary, so no prediction can be made.",
-    TOO_SHORT: "The review is too short to classify meaningfully.",
+    OK: "Текст придатний для аналізу.",
+    EMPTY: "Відгук порожній.",
+    NO_LETTERS: "Відгук не містить літер (лише знаки, цифри або символи).",
+    UNKNOWN_VOCAB: "Жодного слова немає у словнику моделі, тому прогноз неможливий.",
+    TOO_SHORT: "Відгук закороткий для класифікації.",
 }
 
 

@@ -65,7 +65,7 @@ def validate_app_id(app_id: str) -> int:
     if m:
         s = m.group(1)
     if not s.isdigit() or not (0 < int(s) < 2**32):
-        raise SteamError("Enter a Steam App ID (e.g. 730) or a store link like https://store.steampowered.com/app/730/.")
+        raise SteamError("Введіть App ID гри (наприклад, 730) або посилання на сторінку Steam, як-от https://store.steampowered.com/app/730/.")
     return int(s)
 
 
@@ -84,34 +84,34 @@ def _get(session: requests.Session, url: str, params: dict, *, sleep: Callable[[
             r = session.get(url, params=params, timeout=s.http_timeout_s)
         except (requests.ConnectionError, requests.Timeout) as exc:
             if attempt == s.http_max_retries:
-                raise SteamError(f"Network error contacting Steam: {type(exc).__name__}.") from exc
+                raise SteamError(f"Помилка мережі під час звернення до Steam: {type(exc).__name__}.") from exc
             sleep(delay)
             delay *= 2
             continue
         if r.status_code == 429:
             if attempt == s.http_max_retries:
-                raise SteamRateLimited("Steam rate limit reached (HTTP 429). Wait a few minutes, or set STEAM_API_KEY "
-                                       "with an app-associated key for a higher limit.")
+                raise SteamRateLimited("Steam тимчасово обмежив кількість запитів (HTTP 429). Зачекайте кілька хвилин або задайте STEAM_API_KEY "
+                                       "для вищого ліміту.")
             sleep(float(r.headers.get("Retry-After", delay)) if str(r.headers.get("Retry-After", "")).isdigit() else delay)
             delay *= 2
             continue
         if r.status_code in (301, 302, 303, 307, 308):
-            raise SteamError("Steam redirected the request instead of returning JSON (endpoint may have changed).")
+            raise SteamError("Steam перенаправив запит замість відповіді JSON (можливо, змінився API).")
         if r.status_code in (401, 403):
-            raise SteamError(f"Steam refused access (HTTP {r.status_code}). Check the API key, or use a CSV/JSON import.")
+            raise SteamError(f"Steam відмовив у доступі (HTTP {r.status_code}). Перевірте ключ API або завантажте CSV/JSON.")
         if r.status_code >= 500:
             if attempt == s.http_max_retries:
-                raise SteamError(f"Steam server error (HTTP {r.status_code}). Try again later.")
+                raise SteamError(f"Помилка сервера Steam (HTTP {r.status_code}). Спробуйте пізніше.")
             sleep(delay)
             delay *= 2
             continue
         if r.status_code != 200:
-            raise SteamError(f"Unexpected response from Steam (HTTP {r.status_code}).")
+            raise SteamError(f"Неочікувана відповідь Steam (HTTP {r.status_code}).")
         try:
             return r.json()
         except ValueError as exc:
-            raise SteamError("Steam returned a malformed (non-JSON) response.") from exc
-    raise SteamError("Steam request failed.")
+            raise SteamError("Steam повернув пошкоджену відповідь (не JSON).") from exc
+    raise SteamError("Не вдалося виконати запит до Steam.")
 
 
 def _num(x) -> float | None:
@@ -125,7 +125,7 @@ def parse_reviews(payload: dict) -> list[dict]:
     """Convert one GetAppReviews page into canonical records. Tolerates the response being wrapped in 'response'."""
     body = payload.get("response", payload)
     if not isinstance(body, dict) or "reviews" not in body and "query_summary" not in body:
-        raise SteamError("Unexpected Steam response structure (no 'reviews').")
+        raise SteamError("Неочікувана структура відповіді Steam (немає 'reviews').")
     out = []
     for r in body.get("reviews", []) or []:
         a = r.get("author", {}) or {}
@@ -177,7 +177,7 @@ def fetch_reviews(app_id: str, *, max_reviews: int = 500, review_type: str = "al
         body = payload.get("response", payload)
         if body.get("success") == 0 or (body.get("query_summary") is None and not body.get("reviews")):
             if pages == 0:
-                raise SteamError("Steam returned no data for this App ID (check the ID and filters).")
+                raise SteamError("Steam не повернув даних для цього App ID (перевірте ID і фільтри).")
         pages += 1
         if total is None:
             total = body.get("total_matching")

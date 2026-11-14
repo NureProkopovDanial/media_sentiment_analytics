@@ -98,6 +98,14 @@ def make(page: str, clicks: set[str] = frozenset(), uploads=None, texts=None):
     m.cache_data = cache
     m.sidebar = Ctx_widget()
     m.radio = radio
+
+    def segmented_control(label, options, default=None, **k):
+        key = k.get("key")
+        o = opts(options)
+        if key and key in m.session_state and m.session_state[key] in o:
+            return m.session_state[key]
+        return default if default is not None else (o[0] if o else None)
+    m.segmented_control = segmented_control
     m.selectbox = selectbox
     m.multiselect = multiselect
     m.checkbox = lambda label, value=False, **k: (label in clicks) or value
@@ -112,13 +120,16 @@ def make(page: str, clicks: set[str] = frozenset(), uploads=None, texts=None):
     m.columns = columns
     m.tabs = lambda names: [Ctx_widget() for _ in names]
     m.expander = lambda *a, **k: Ctx_widget()
+    m.container = lambda *a, **k: Ctx_widget()
+    m.column_config = types.SimpleNamespace(**{n: (lambda *a, **k: None) for n in (
+        "NumberColumn", "ProgressColumn", "TextColumn", "DatetimeColumn", "LinkColumn", "BarChartColumn")})
     m.spinner = lambda *a, **k: Ctx()
     m.progress = lambda *a, **k: _Progress()
     m.secrets = {}
     for kind in ("error", "warning", "info", "success"):
         setattr(m, kind, msg(kind))
     for name in ("write", "caption", "markdown", "metric", "subheader", "header", "title", "divider", "dataframe", "bar_chart",
-                 "line_chart", "pyplot", "text", "code", "json", "rerun", "stop", "image", "link_button"):
+                 "line_chart", "pyplot", "text", "code", "json", "rerun", "stop", "image", "link_button", "vega_lite_chart"):
         setattr(m, name, lambda *a, **k: None)
     m.rerun = lambda: None
     return m

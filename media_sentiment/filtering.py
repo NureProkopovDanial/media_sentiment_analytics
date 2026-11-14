@@ -20,11 +20,11 @@ def search_text(df: pd.DataFrame, query: str, column: str = "text", *, regex: bo
         return df
     if regex:
         if len(q) > MAX_REGEX_LEN:
-            raise FilterError(f"Regex is longer than {MAX_REGEX_LEN} characters.")
+            raise FilterError(f"Регулярний вираз довший за {MAX_REGEX_LEN} символів.")
         try:
             re.compile(q)
         except re.error as exc:
-            raise FilterError(f"Invalid regular expression: {exc}") from exc
+            raise FilterError(f"Некоректний регулярний вираз: {exc}") from exc
     return df[df[column].astype(str).str.contains(q, case=case, regex=regex, na=False)]
 
 
