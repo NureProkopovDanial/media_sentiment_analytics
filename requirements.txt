@@ -1,0 +1,15 @@
+# Runtime dependencies (Streamlit Community Cloud installs this file; choose Python 3.12 in "Advanced settings").
+# scikit-learn is pinned because the bundled demo models (demo_models/*.joblib) are pickles: they must be loaded with the
+# same scikit-learn version that trained them. If you retrain with another version, update this pin.
+streamlit>=1.40,<2
+scikit-learn==1.7.2
+pandas>=2.1
+numpy>=2.0,<3          # demo models were pickled with numpy 2.x
+scipy>=1.10
+matplotlib>=3.8
+joblib>=1.3
+requests>=2.31
+reportlab>=4.1
+jinja2>=3.1
+# VADER lexicon for aspect sentiment. Without it a built-in heuristic lexicon is used and the UI says so.
+vaderSentiment>=3.3.2

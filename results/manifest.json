@@ -1,0 +1,410 @@
+{
+  "created_at": "2026-11-14T16:02:53+00:00",
+  "environment": {
+    "python": "3.10.0",
+    "sklearn": "1.7.2",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "app": "3.1.0",
+    "vaderSentiment": "3.3.2"
+  },
+  "corpus": {
+    "raw_rows": 6743,
+    "kept_rows": 4266,
+    "games": [
+      "Baldur's Gate 3",
+      "Cities: Skylines II",
+      "Counter-Strike 2",
+      "Cyberpunk 2077",
+      "EA SPORTS FC 25",
+      "Hades",
+      "Stardew Valley",
+      "Starfield"
+    ],
+    "collected_at": "2026-11-14T16:02:51+00:00",
+    "endpoint": "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/",
+    "min_words": 5,
+    "language_filter": "Steam API language=english + heuristic English check",
+    "per_game_query_summary": {
+      "Counter-Strike 2": {
+        "num_reviews": 100,
+        "review_score": 8,
+        "review_score_desc": "Very Positive",
+        "total_positive": 2273885,
+        "total_negative": 374595,
+        "total_reviews": 2648480
+      },
+      "Cyberpunk 2077": {
+        "num_reviews": 100,
+        "review_score": 8,
+        "review_score_desc": "Very Positive",
+        "total_positive": 383909,
+        "total_negative": 46376,
+        "total_reviews": 430285
+      },
+      "Baldur's Gate 3": {
+        "num_reviews": 100,
+        "review_score": 9,
+        "review_score_desc": "Overwhelmingly Positive",
+        "total_positive": 491770,
+        "total_negative": 16220,
+        "total_reviews": 507990
+      },
+      "Starfield": {
+        "num_reviews": 100,
+        "review_score": 5,
+        "review_score_desc": "Mixed",
+        "total_positive": 66928,
+        "total_negative": 52240,
+        "total_reviews": 119168
+      },
+      "Stardew Valley": {
+        "num_reviews": 100,
+        "review_score": 9,
+        "review_score_desc": "Overwhelmingly Positive",
+        "total_positive": 464495,
+        "total_negative": 5411,
+        "total_reviews": 469906
+      },
+      "Hades": {
+        "num_reviews": 100,
+        "review_score": 9,
+        "review_score_desc": "Overwhelmingly Positive",
+        "total_positive": 152427,
+        "total_negative": 2502,
+        "total_reviews": 154929
+      },
+      "Cities: Skylines II": {
+        "num_reviews": 100,
+        "review_score": 5,
+        "review_score_desc": "Mixed",
+        "total_positive": 26609,
+        "total_negative": 20274,
+        "total_reviews": 46883
+      },
+      "EA SPORTS FC 25": {
+        "num_reviews": 100,
+        "review_score": 5,
+        "review_score_desc": "Mixed",
+        "total_positive": 17294,
+        "total_negative": 15146,
+        "total_reviews": 32440
+      }
+    }
+  },
+  "e1": {
+    "config": {
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "models": [
+        "logreg",
+        "nb",
+        "rf",
+        "svm_cal"
+      ],
+      "val": 0.15,
+      "test": 0.15,
+      "stratify": "game x label",
+      "target": "Steam voted_up (recommendation)",
+      "classes": [
+        "Negative",
+        "Positive"
+      ],
+      "tfidf": "word 1-2-grams, min_df=2, sublinear tf, negation marking",
+      "threshold": "abstention threshold chosen on validation; metrics use argmax (no abstention)"
+    },
+    "integrity": {
+      "random_seed42": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [
+          "Baldur's Gate 3",
+          "Cities: Skylines II",
+          "Counter-Strike 2",
+          "Cyberpunk 2077",
+          "EA SPORTS FC 25",
+          "Hades",
+          "Stardew Valley",
+          "Starfield"
+        ],
+        "id_overlap": 0,
+        "n_train": 2986,
+        "n_val": 640,
+        "n_test": 640
+      },
+      "random_seed43": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [
+          "Baldur's Gate 3",
+          "Cities: Skylines II",
+          "Counter-Strike 2",
+          "Cyberpunk 2077",
+          "EA SPORTS FC 25",
+          "Hades",
+          "Stardew Valley",
+          "Starfield"
+        ],
+        "id_overlap": 0,
+        "n_train": 2986,
+        "n_val": 640,
+        "n_test": 640
+      },
+      "random_seed44": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [
+          "Baldur's Gate 3",
+          "Cities: Skylines II",
+          "Counter-Strike 2",
+          "Cyberpunk 2077",
+          "EA SPORTS FC 25",
+          "Hades",
+          "Stardew Valley",
+          "Starfield"
+        ],
+        "id_overlap": 0,
+        "n_train": 2986,
+        "n_val": 640,
+        "n_test": 640
+      },
+      "logo_Baldur's Gate 3": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [],
+        "id_overlap": 0,
+        "n_train": 3093,
+        "n_val": 546,
+        "n_test": 627
+      },
+      "logo_Cities: Skylines II": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [],
+        "id_overlap": 0,
+        "n_train": 3123,
+        "n_val": 552,
+        "n_test": 591
+      },
+      "logo_Counter-Strike 2": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [],
+        "id_overlap": 0,
+        "n_train": 3351,
+        "n_val": 592,
+        "n_test": 323
+      },
+      "logo_Cyberpunk 2077": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [],
+        "id_overlap": 0,
+        "n_train": 3122,
+        "n_val": 551,
+        "n_test": 593
+      },
+      "logo_EA SPORTS FC 25": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [],
+        "id_overlap": 0,
+        "n_train": 3326,
+        "n_val": 588,
+        "n_test": 352
+      },
+      "logo_Hades": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [],
+        "id_overlap": 0,
+        "n_train": 3125,
+        "n_val": 552,
+        "n_test": 589
+      },
+      "logo_Stardew Valley": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [],
+        "id_overlap": 0,
+        "n_train": 3174,
+        "n_val": 561,
+        "n_test": 531
+      },
+      "logo_Starfield": {
+        "exact_duplicate_test_in_train": 0,
+        "groups_in_both": [],
+        "id_overlap": 0,
+        "n_train": 3065,
+        "n_val": 541,
+        "n_test": 660
+      }
+    },
+    "seconds": 164.8,
+    "demo_models": [
+      "steam8-logreg-seed42",
+      "steam8-nb-seed42",
+      "steam8-svm_cal-seed42"
+    ]
+  },
+  "e2": {
+    "config": {
+      "source": {
+        "name": "ilos-vigil/steam-review-aspect-dataset",
+        "url": "https://huggingface.co/datasets/ilos-vigil/steam-review-aspect-dataset",
+        "license": "CC BY 4.0",
+        "size": "900 train + 200 test English Steam reviews",
+        "annotation": "multi-label aspect presence, single annotator (dataset author); no per-aspect sentiment"
+      },
+      "mapping": {
+        "Story & Narrative": "Story",
+        "Gameplay & Mechanics": "Gameplay",
+        "Controls & UI": "Gameplay",
+        "Graphics & Visuals": "Visual",
+        "Audio & Soundtrack": "Audio",
+        "Technical Performance": "Technical",
+        "Bugs & Stability": "Technical",
+        "Price & Monetization": "Price"
+      },
+      "evaluated_aspects": [
+        "Story",
+        "Gameplay",
+        "Visual",
+        "Audio",
+        "Technical",
+        "Price"
+      ],
+      "excluded_benchmark_labels": [
+        "Recommended",
+        "Suggestion"
+      ],
+      "unmapped_system_aspects": [
+        "Multiplayer & Networking",
+        "Content & Replayability"
+      ],
+      "label_prevalence": {
+        "Recommended": {
+          "train": 0.7411111111111112,
+          "test": 0.74
+        },
+        "Story": {
+          "train": 0.4444444444444444,
+          "test": 0.445
+        },
+        "Gameplay": {
+          "train": 0.77,
+          "test": 0.77
+        },
+        "Visual": {
+          "train": 0.43444444444444447,
+          "test": 0.435
+        },
+        "Audio": {
+          "train": 0.25222222222222224,
+          "test": 0.255
+        },
+        "Technical": {
+          "train": 0.2877777777777778,
+          "test": 0.285
+        },
+        "Price": {
+          "train": 0.23666666666666666,
+          "test": 0.235
+        },
+        "Suggestion": {
+          "train": 0.10777777777777778,
+          "test": 0.105
+        }
+      },
+      "seed": 42,
+      "protocol": "Dictionaries are not fitted to the benchmark; v2 was written before the benchmark was evaluated. The trained baseline sees only the 900 train reviews. Primary scores: 200 test reviews."
+    },
+    "trained_top_features": {
+      "Story": [
+        "story",
+        "the story",
+        "characters",
+        "gameplay",
+        "choices",
+        "love",
+        "story and",
+        "campaign",
+        "interesting",
+        "life"
+      ],
+      "Gameplay": [
+        "gameplay",
+        "mechanics",
+        "and",
+        "you",
+        "like",
+        "combat",
+        "fun",
+        "with",
+        "can",
+        "puzzle"
+      ],
+      "Visual": [
+        "graphics",
+        "art",
+        "music",
+        "visuals",
+        "beautiful",
+        "are",
+        "gameplay",
+        "of the",
+        "good",
+        "atmosphere"
+      ],
+      "Audio": [
+        "music",
+        "soundtrack",
+        "voice",
+        "the music",
+        "sound",
+        "voice acting",
+        "acting",
+        "music is",
+        "effects",
+        "sounds"
+      ],
+      "Technical": [
+        "bugs",
+        "no",
+        "fps",
+        "runs",
+        "pc",
+        "performance",
+        "port",
+        "servers",
+        "server",
+        "bad"
+      ],
+      "Price": [
+        "price",
+        "sale",
+        "free",
+        "on sale",
+        "money",
+        "worth",
+        "for",
+        "buy",
+        "the price",
+        "on"
+      ]
+    },
+    "n_train": 900,
+    "n_test": 200,
+    "seconds": 24.5
+  },
+  "e3": {
+    "config": {
+      "sample": "sample_natural (most recent reviews per game, all recommendation types)",
+      "classifier": "logistic regression trained leave-one-game-out (never saw the scored game)",
+      "aspect_dictionary": "game-aspects-v2",
+      "scorer": {
+        "name": "VADER 3.3.2 + 31 game-domain terms",
+        "is_vader": true,
+        "note": "vaderSentiment is installed and used."
+      },
+      "min_mentions": 30,
+      "aspect_negative_share": "reviews whose verdict for the aspect is Negative / reviews mentioning it",
+      "seed": 42
+    },
+    "seconds": 13.0
+  },
+  "total_seconds": 204.8
+}

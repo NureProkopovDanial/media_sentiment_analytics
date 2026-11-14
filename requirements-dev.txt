@@ -1,0 +1,3 @@
+-r requirements.txt
+# pytest 9.2.0 crashed at start-up on the author's machine (INTERNALERROR NodeId._str_cache); 8.x is stable
+pytest>=8.0,<9

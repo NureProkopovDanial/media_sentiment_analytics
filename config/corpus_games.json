@@ -1,0 +1,16 @@
+{
+  "_comment": "Research corpus for E1/E3. App IDs verified against the Steam GetAppReviews API on 2026-11-12. Genres are coarse labels chosen by the author.",
+  "language": "english",
+  "natural_per_game": 500,
+  "balanced_per_class": 400,
+  "games": [
+    {"app_id": 730,     "game": "Counter-Strike 2",     "genre": "Competitive shooter (F2P, multiplayer)"},
+    {"app_id": 1091500, "game": "Cyberpunk 2077",       "genre": "Action RPG (open world)"},
+    {"app_id": 1086940, "game": "Baldur's Gate 3",      "genre": "CRPG (story-driven)"},
+    {"app_id": 1716740, "game": "Starfield",            "genre": "Action RPG (space)"},
+    {"app_id": 413150,  "game": "Stardew Valley",       "genre": "Farming / life sim (indie)"},
+    {"app_id": 1145360, "game": "Hades",                "genre": "Roguelike action (indie)"},
+    {"app_id": 949230,  "game": "Cities: Skylines II",  "genre": "City-building strategy"},
+    {"app_id": 2669320, "game": "EA SPORTS FC 25",      "genre": "Sports (annual, monetised)"}
+  ]
+}

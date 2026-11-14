@@ -1,0 +1,10 @@
+game,raw,empty,unprocessable,too_short,not_english_heuristic,duplicate_text,missing_label,kept
+Baldur's Gate 3,881,3,14,200,33,4,0,627
+Cities: Skylines II,800,5,15,157,32,0,0,591
+Counter-Strike 2,800,3,34,390,50,0,0,323
+Cyberpunk 2077,888,8,11,224,52,0,0,593
+EA SPORTS FC 25,800,3,30,374,41,0,0,352
+Hades,882,5,27,220,40,1,0,589
+Stardew Valley,892,2,21,296,41,1,0,531
+Starfield,800,3,8,106,23,0,0,660
+TOTAL,6743,32,160,1967,312,6,0,4266

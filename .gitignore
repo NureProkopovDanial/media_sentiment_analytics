@@ -1,0 +1,17 @@
+# local state - never commit
+data_store/
+data/
+.env
+.streamlit/secrets.toml
+*.sqlite3
+run_all.log
+# python / tooling
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.idea/
+.vscode/
+# results/ and demo_models/ ARE committed: they contain aggregated results and trained models only (no review texts)
+backup_*.zip

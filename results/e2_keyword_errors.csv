@@ -1,0 +1,353 @@
+method,aspect,keyword,tp_reviews,fp_reviews,precision
+Dictionary v1 (v3.0),Price,worth,13,10,0.5652173913043478
+Dictionary v1 (v3.0),Story,character,14,8,0.6363636363636364
+Dictionary v1 (v3.0),Visual,looking,8,8,0.5
+Dictionary v1 (v3.0),Story,characters,30,7,0.8108108108108109
+Dictionary v1 (v3.0),Visual,look,14,7,0.6666666666666666
+Dictionary v1 (v3.0),Story,story,52,6,0.896551724137931
+Dictionary v1 (v3.0),Visual,visual,13,4,0.7647058823529411
+Dictionary v1 (v3.0),Price,money,11,4,0.7333333333333333
+Dictionary v1 (v3.0),Price,price,13,3,0.8125
+Dictionary v1 (v3.0),Visual,looks,8,3,0.7272727272727273
+Dictionary v1 (v3.0),Price,value,4,3,0.5714285714285714
+Dictionary v1 (v3.0),Technical,broken,4,3,0.5714285714285714
+Dictionary v1 (v3.0),Price,refund,3,3,0.5
+Dictionary v1 (v3.0),Story,campaign,3,3,0.5
+Dictionary v1 (v3.0),Audio,music,23,2,0.92
+Dictionary v1 (v3.0),Technical,bugs,16,2,0.8888888888888888
+Dictionary v1 (v3.0),Story,narrative,8,2,0.8
+Dictionary v1 (v3.0),Story,question,3,2,0.6
+Dictionary v1 (v3.0),Audio,score,2,2,0.5
+Dictionary v1 (v3.0),Price,values,1,2,0.3333333333333333
+Dictionary v1 (v3.0),Price,costs,0,2,0.0
+Dictionary v1 (v3.0),Gameplay,gameplay,36,1,0.972972972972973
+Dictionary v1 (v3.0),Gameplay,mechanics,20,1,0.9523809523809523
+Dictionary v1 (v3.0),Audio,soundtrack,19,1,0.95
+Dictionary v1 (v3.0),Gameplay,puzzles,17,1,0.9444444444444444
+Dictionary v1 (v3.0),Audio,sound,10,1,0.9090909090909091
+Dictionary v1 (v3.0),Gameplay,puzzle,10,1,0.9090909090909091
+Dictionary v1 (v3.0),Story,writing,9,1,0.9
+Dictionary v1 (v3.0),Technical,fps,8,1,0.8888888888888888
+Dictionary v1 (v3.0),Gameplay,ui,6,1,0.8571428571428571
+Dictionary v1 (v3.0),Story,quest,5,1,0.8333333333333334
+Dictionary v1 (v3.0),Visual,animation,5,1,0.8333333333333334
+Dictionary v1 (v3.0),Technical,bug,5,1,0.8333333333333334
+Dictionary v1 (v3.0),Gameplay,menu,4,1,0.8
+Dictionary v1 (v3.0),Story,questions,3,1,0.75
+Dictionary v1 (v3.0),Technical,optimized,3,1,0.75
+Dictionary v1 (v3.0),Story,campaigns,3,1,0.75
+Dictionary v1 (v3.0),Technical,errors,2,1,0.6666666666666666
+Dictionary v1 (v3.0),Price,microtransactions,2,1,0.6666666666666666
+Dictionary v1 (v3.0),Audio,audio,2,1,0.6666666666666666
+Dictionary v1 (v3.0),Price,dollars,1,1,0.5
+Dictionary v1 (v3.0),Story,questionable,1,1,0.5
+Dictionary v1 (v3.0),Visual,aesthetic,1,1,0.5
+Dictionary v1 (v3.0),Technical,patches,1,1,0.5
+Dictionary v1 (v3.0),Technical,error,1,1,0.5
+Dictionary v1 (v3.0),Gameplay,cameras,1,1,0.5
+Dictionary v1 (v3.0),Price,cost,1,1,0.5
+Dictionary v1 (v3.0),Price,costing,0,1,0.0
+Dictionary v1 (v3.0),Price,overpriced,0,1,0.0
+Dictionary v1 (v3.0),Technical,stutter,0,1,0.0
+Dictionary v1 (v3.0),Technical,framerates,0,1,0.0
+Dictionary v1 (v3.0),Technical,patch5,0,1,0.0
+Dictionary v1 (v3.0),Gameplay,combat,28,0,1.0
+Dictionary v1 (v3.0),Visual,graphics,25,0,1.0
+Dictionary v1 (v3.0),Gameplay,difficulty,12,0,1.0
+Dictionary v1 (v3.0),Gameplay,controls,12,0,1.0
+Dictionary v1 (v3.0),Visual,visuals,12,0,1.0
+Dictionary v1 (v3.0),Gameplay,mechanic,10,0,1.0
+Dictionary v1 (v3.0),Story,ending,8,0,1.0
+Dictionary v1 (v3.0),Story,quests,8,0,1.0
+Dictionary v1 (v3.0),Visual,animations,8,0,1.0
+Dictionary v1 (v3.0),Audio,sounds,7,0,1.0
+Dictionary v1 (v3.0),Gameplay,progression,7,0,1.0
+Dictionary v1 (v3.0),Gameplay,control,6,0,1.0
+Dictionary v1 (v3.0),Story,dialogue,6,0,1.0
+Dictionary v1 (v3.0),Story,plot,6,0,1.0
+Dictionary v1 (v3.0),Visual,environment,6,0,1.0
+Dictionary v1 (v3.0),Visual,visually,6,0,1.0
+Dictionary v1 (v3.0),Story,dialogues,5,0,1.0
+Dictionary v1 (v3.0),Visual,art style,5,0,1.0
+Dictionary v1 (v3.0),Gameplay,controller,5,0,1.0
+Dictionary v1 (v3.0),Visual,environments,5,0,1.0
+Dictionary v1 (v3.0),Story,lore,5,0,1.0
+Dictionary v1 (v3.0),Gameplay,crafting,4,0,1.0
+Dictionary v1 (v3.0),Technical,crash,4,0,1.0
+Dictionary v1 (v3.0),Technical,performance,4,0,1.0
+Dictionary v1 (v3.0),Story,storyline,4,0,1.0
+Dictionary v1 (v3.0),Technical,crashes,4,0,1.0
+Dictionary v1 (v3.0),Gameplay,balanced,4,0,1.0
+Dictionary v1 (v3.0),Visual,graphical,3,0,1.0
+Dictionary v1 (v3.0),Gameplay,balance,3,0,1.0
+Dictionary v1 (v3.0),Gameplay,gunplay,3,0,1.0
+Dictionary v1 (v3.0),Gameplay,interface,3,0,1.0
+Dictionary v1 (v3.0),Technical,ram,3,0,1.0
+Dictionary v1 (v3.0),Audio,voice acting,3,0,1.0
+Dictionary v1 (v3.0),Technical,buggy,3,0,1.0
+Dictionary v1 (v3.0),Gameplay,inventory,3,0,1.0
+Dictionary v1 (v3.0),Story,endings,3,0,1.0
+Dictionary v1 (v3.0),Visual,textures,2,0,1.0
+Dictionary v1 (v3.0),Visual,lighting,2,0,1.0
+Dictionary v1 (v3.0),Technical,lag,2,0,1.0
+Dictionary v1 (v3.0),Visual,scenery,2,0,1.0
+Dictionary v1 (v3.0),Price,priced,2,0,1.0
+Dictionary v1 (v3.0),Technical,gpu,2,0,1.0
+Dictionary v1 (v3.0),Visual,texture,2,0,1.0
+Dictionary v1 (v3.0),Price,greedy,2,0,1.0
+Dictionary v1 (v3.0),Gameplay,level design,2,0,1.0
+Dictionary v1 (v3.0),Technical,glitches,2,0,1.0
+Dictionary v1 (v3.0),Technical,patch,2,0,1.0
+Dictionary v1 (v3.0),Technical,optimization,2,0,1.0
+Dictionary v1 (v3.0),Visual,environmental,2,0,1.0
+Dictionary v1 (v3.0),Story,storytelling,2,0,1.0
+Dictionary v1 (v3.0),Gameplay,keyboard,2,0,1.0
+Dictionary v1 (v3.0),Technical,unstable,2,0,1.0
+Dictionary v1 (v3.0),Technical,laggy,2,0,1.0
+Dictionary v1 (v3.0),Gameplay,menus,2,0,1.0
+Dictionary v1 (v3.0),Story,world-building,2,0,1.0
+Dictionary v1 (v3.0),Technical,stuttering,1,0,1.0
+Dictionary v1 (v3.0),Audio,soundtracks,1,0,1.0
+Dictionary v1 (v3.0),Technical,cpu,1,0,1.0
+Dictionary v1 (v3.0),Price,pay to win,1,0,1.0
+Dictionary v1 (v3.0),Technical,patching,1,0,1.0
+Dictionary v1 (v3.0),Price,refunded,1,0,1.0
+Dictionary v1 (v3.0),Visual,aesthetics,1,0,1.0
+Dictionary v1 (v3.0),Technical,lags,1,0,1.0
+Dictionary v1 (v3.0),Gameplay,menuing,1,0,1.0
+Dictionary v1 (v3.0),Gameplay,controlling,1,0,1.0
+Dictionary v1 (v3.0),Technical,fpss,1,0,1.0
+Dictionary v1 (v3.0),Visual,graphic,1,0,1.0
+Dictionary v1 (v3.0),Gameplay,controlled,1,0,1.0
+Dictionary v1 (v3.0),Technical,freezing,1,0,1.0
+Dictionary v1 (v3.0),Technical,lagging,1,0,1.0
+Dictionary v1 (v3.0),Price,paywall,1,0,1.0
+Dictionary v1 (v3.0),Audio,sounded,1,0,1.0
+Dictionary v1 (v3.0),Audio,voice-over,1,0,1.0
+Dictionary v1 (v3.0),Visual,art directions,1,0,1.0
+Dictionary v1 (v3.0),Visual,art styles,1,0,1.0
+Dictionary v1 (v3.0),Gameplay,controllers,1,0,1.0
+Dictionary v1 (v3.0),Audio,voice-acting,1,0,1.0
+Dictionary v1 (v3.0),Story,narratives,1,0,1.0
+Dictionary v1 (v3.0),Gameplay,uis,1,0,1.0
+Dictionary v1 (v3.0),Visual,lookin,1,0,1.0
+Dictionary v1 (v3.0),Story,plots,1,0,1.0
+Dictionary v1 (v3.0),Story,characteristics,1,0,1.0
+Dictionary v1 (v3.0),Gameplay,boss fight,1,0,1.0
+Dictionary v1 (v3.0),Story,world building,1,0,1.0
+Dictionary v1 (v3.0),Gameplay,hud,1,0,1.0
+Dictionary v1 (v3.0),Technical,bugzone,1,0,1.0
+Dictionary v1 (v3.0),Technical,crashing,1,0,1.0
+Dictionary v1 (v3.0),Price,p2w,1,0,1.0
+Dictionary v1 (v3.0),Gameplay,skill trees,1,0,1.0
+Dictionary v1 (v3.0),Price,moneys,1,0,1.0
+Dictionary v1 (v3.0),Story,characterizations,1,0,1.0
+Dictionary v1 (v3.0),Story,questlines,1,0,1.0
+Dictionary v1 (v3.0),Technical,softlocked,1,0,1.0
+Dictionary v1 (v3.0),Technical,glitchy,1,0,1.0
+Dictionary v1 (v3.0),Visual,aesthetically,1,0,1.0
+Dictionary v1 (v3.0),Gameplay,keybinds,1,0,1.0
+Dictionary v2 (v3.1),Story,characters,30,7,0.8108108108108109
+Dictionary v2 (v3.1),Story,story,52,6,0.896551724137931
+Dictionary v2 (v3.1),Visual,visual,13,4,0.7647058823529411
+Dictionary v2 (v3.1),Price,money,10,4,0.7142857142857143
+Dictionary v2 (v3.1),Price,price,7,3,0.7
+Dictionary v2 (v3.1),Technical,broken,4,3,0.5714285714285714
+Dictionary v2 (v3.1),Price,refund,3,3,0.5
+Dictionary v2 (v3.1),Story,campaign,3,3,0.5
+Dictionary v2 (v3.1),Audio,music,23,2,0.92
+Dictionary v2 (v3.1),Technical,bugs,16,2,0.8888888888888888
+Dictionary v2 (v3.1),Story,narrative,8,2,0.8
+Dictionary v2 (v3.1),Story,question,3,2,0.6
+Dictionary v2 (v3.1),Price,costs,0,2,0.0
+Dictionary v2 (v3.1),Gameplay,gameplay,36,1,0.972972972972973
+Dictionary v2 (v3.1),Gameplay,mechanics,20,1,0.9523809523809523
+Dictionary v2 (v3.1),Audio,soundtrack,19,1,0.95
+Dictionary v2 (v3.1),Gameplay,puzzles,17,1,0.9444444444444444
+Dictionary v2 (v3.1),Gameplay,puzzle,10,1,0.9090909090909091
+Dictionary v2 (v3.1),Story,writing,9,1,0.9
+Dictionary v2 (v3.1),Audio,sound,8,1,0.8888888888888888
+Dictionary v2 (v3.1),Technical,fps,8,1,0.8888888888888888
+Dictionary v2 (v3.1),Gameplay,movement,7,1,0.875
+Dictionary v2 (v3.1),Gameplay,ui,6,1,0.8571428571428571
+Dictionary v2 (v3.1),Price,on sale,5,1,0.8333333333333334
+Dictionary v2 (v3.1),Story,quest,5,1,0.8333333333333334
+Dictionary v2 (v3.1),Visual,animation,5,1,0.8333333333333334
+Dictionary v2 (v3.1),Technical,bug,5,1,0.8333333333333334
+Dictionary v2 (v3.1),Visual,artwork,4,1,0.8
+Dictionary v2 (v3.1),Gameplay,menu,4,1,0.8
+Dictionary v2 (v3.1),Technical,steam deck,4,1,0.8
+Dictionary v2 (v3.1),Story,questions,3,1,0.75
+Dictionary v2 (v3.1),Technical,optimized,3,1,0.75
+Dictionary v2 (v3.1),Technical,resolution,3,1,0.75
+Dictionary v2 (v3.1),Story,campaigns,3,1,0.75
+Dictionary v2 (v3.1),Price,expensive,2,1,0.6666666666666666
+Dictionary v2 (v3.1),Technical,errors,2,1,0.6666666666666666
+Dictionary v2 (v3.1),Story,stories,2,1,0.6666666666666666
+Dictionary v2 (v3.1),Price,microtransactions,2,1,0.6666666666666666
+Dictionary v2 (v3.1),Audio,audio,2,1,0.6666666666666666
+Dictionary v2 (v3.1),Story,questionable,1,1,0.5
+Dictionary v2 (v3.1),Visual,aesthetic,1,1,0.5
+Dictionary v2 (v3.1),Gameplay,cameras,1,1,0.5
+Dictionary v2 (v3.1),Price,cost,1,1,0.5
+Dictionary v2 (v3.1),Price,dollars,0,1,0.0
+Dictionary v2 (v3.1),Price,worth every cent,0,1,0.0
+Dictionary v2 (v3.1),Technical,error,0,1,0.0
+Dictionary v2 (v3.1),Visual,looks good,0,1,0.0
+Dictionary v2 (v3.1),Price,overpriced,0,1,0.0
+Dictionary v2 (v3.1),Technical,stutter,0,1,0.0
+Dictionary v2 (v3.1),Technical,framerates,0,1,0.0
+Dictionary v2 (v3.1),Gameplay,combat,28,0,1.0
+Dictionary v2 (v3.1),Visual,graphics,25,0,1.0
+Dictionary v2 (v3.1),Gameplay,enemies,19,0,1.0
+Dictionary v2 (v3.1),Gameplay,bosses,15,0,1.0
+Dictionary v2 (v3.1),Gameplay,difficulty,12,0,1.0
+Dictionary v2 (v3.1),Gameplay,controls,12,0,1.0
+Dictionary v2 (v3.1),Visual,visuals,12,0,1.0
+Dictionary v2 (v3.1),Gameplay,mechanic,10,0,1.0
+Dictionary v2 (v3.1),Gameplay,weapons,10,0,1.0
+Dictionary v2 (v3.1),Story,ending,8,0,1.0
+Dictionary v2 (v3.1),Story,quests,8,0,1.0
+Dictionary v2 (v3.1),Visual,animations,8,0,1.0
+Dictionary v2 (v3.1),Gameplay,abilities,8,0,1.0
+Dictionary v2 (v3.1),Gameplay,exploration,7,0,1.0
+Dictionary v2 (v3.1),Gameplay,progression,7,0,1.0
+Dictionary v2 (v3.1),Audio,sounds,6,0,1.0
+Dictionary v2 (v3.1),Story,dialogue,6,0,1.0
+Dictionary v2 (v3.1),Story,plot,6,0,1.0
+Dictionary v2 (v3.1),Visual,visually,6,0,1.0
+Dictionary v2 (v3.1),Story,dialogues,5,0,1.0
+Dictionary v2 (v3.1),Story,cutscenes,5,0,1.0
+Dictionary v2 (v3.1),Gameplay,controller,5,0,1.0
+Dictionary v2 (v3.1),Visual,environments,5,0,1.0
+Dictionary v2 (v3.1),Story,lore,5,0,1.0
+Dictionary v2 (v3.1),Gameplay,balancing,4,0,1.0
+Dictionary v2 (v3.1),Gameplay,crafting,4,0,1.0
+Dictionary v2 (v3.1),Visual,art style,4,0,1.0
+Dictionary v2 (v3.1),Gameplay,stealth,4,0,1.0
+Dictionary v2 (v3.1),Technical,crash,4,0,1.0
+Dictionary v2 (v3.1),Story,cutscene,4,0,1.0
+Dictionary v2 (v3.1),Technical,performance,4,0,1.0
+Dictionary v2 (v3.1),Gameplay,grind,4,0,1.0
+Dictionary v2 (v3.1),Story,storyline,4,0,1.0
+Dictionary v2 (v3.1),Visual,pixel art,4,0,1.0
+Dictionary v2 (v3.1),Technical,crashes,4,0,1.0
+Dictionary v2 (v3.1),Visual,artstyle,4,0,1.0
+Dictionary v2 (v3.1),Gameplay,shooting,4,0,1.0
+Dictionary v2 (v3.1),Visual,graphical,3,0,1.0
+Dictionary v2 (v3.1),Audio,sound effects,3,0,1.0
+Dictionary v2 (v3.1),Gameplay,balance,3,0,1.0
+Dictionary v2 (v3.1),Gameplay,gunplay,3,0,1.0
+Dictionary v2 (v3.1),Gameplay,game play,3,0,1.0
+Dictionary v2 (v3.1),Price,worth the price,3,0,1.0
+Dictionary v2 (v3.1),Technical,ram,3,0,1.0
+Dictionary v2 (v3.1),Audio,voice acting,3,0,1.0
+Dictionary v2 (v3.1),Price,full price,3,0,1.0
+Dictionary v2 (v3.1),Technical,buggy,3,0,1.0
+Dictionary v2 (v3.1),Audio,ost,3,0,1.0
+Dictionary v2 (v3.1),Gameplay,inventory,3,0,1.0
+Dictionary v2 (v3.1),Story,endings,3,0,1.0
+Dictionary v2 (v3.1),Visual,textures,2,0,1.0
+Dictionary v2 (v3.1),Visual,animated,2,0,1.0
+Dictionary v2 (v3.1),Price,price tag,2,0,1.0
+Dictionary v2 (v3.1),Price,$10,2,0,1.0
+Dictionary v2 (v3.1),Price,$20,2,0,1.0
+Dictionary v2 (v3.1),Visual,lighting,2,0,1.0
+Dictionary v2 (v3.1),Technical,lag,2,0,1.0
+Dictionary v2 (v3.1),Visual,scenery,2,0,1.0
+Dictionary v2 (v3.1),Gameplay,interface,2,0,1.0
+Dictionary v2 (v3.1),Price,priced,2,0,1.0
+Dictionary v2 (v3.1),Technical,gpu,2,0,1.0
+Dictionary v2 (v3.1),Technical,runs great,2,0,1.0
+Dictionary v2 (v3.1),Visual,texture,2,0,1.0
+Dictionary v2 (v3.1),Price,greedy,2,0,1.0
+Dictionary v2 (v3.1),Gameplay,level design,2,0,1.0
+Dictionary v2 (v3.1),Technical,glitches,2,0,1.0
+Dictionary v2 (v3.1),Technical,optimization,2,0,1.0
+Dictionary v2 (v3.1),Gameplay,turn based,2,0,1.0
+Dictionary v2 (v3.1),Technical,unplayable,2,0,1.0
+Dictionary v2 (v3.1),Story,storytelling,2,0,1.0
+Dictionary v2 (v3.1),Audio,sound design,2,0,1.0
+Dictionary v2 (v3.1),Price,battle pass,2,0,1.0
+Dictionary v2 (v3.1),Technical,unstable,2,0,1.0
+Dictionary v2 (v3.1),Story,protagonist,2,0,1.0
+Dictionary v2 (v3.1),Technical,laggy,2,0,1.0
+Dictionary v2 (v3.1),Gameplay,menus,2,0,1.0
+Dictionary v2 (v3.1),Story,world-building,2,0,1.0
+Dictionary v2 (v3.1),Price,discount,1,0,1.0
+Dictionary v2 (v3.1),Price,2 dollars,1,0,1.0
+Dictionary v2 (v3.1),Price,bucks,1,0,1.0
+Dictionary v2 (v3.1),Visual,best looking,1,0,1.0
+Dictionary v2 (v3.1),Technical,stuttering,1,0,1.0
+Dictionary v2 (v3.1),Visual,look good,1,0,1.0
+Dictionary v2 (v3.1),Price,$32,1,0,1.0
+Dictionary v2 (v3.1),Price,worth every penny,1,0,1.0
+Dictionary v2 (v3.1),Visual,looks fantastic,1,0,1.0
+Dictionary v2 (v3.1),Visual,looks beautiful,1,0,1.0
+Dictionary v2 (v3.1),Audio,soundtracks,1,0,1.0
+Dictionary v2 (v3.1),Story,companion,1,0,1.0
+Dictionary v2 (v3.1),Technical,cpu,1,0,1.0
+Dictionary v2 (v3.1),Price,pay to win,1,0,1.0
+Dictionary v2 (v3.1),Technical,runs well,1,0,1.0
+Dictionary v2 (v3.1),Price,$29,1,0,1.0
+Dictionary v2 (v3.1),Price,refunded,1,0,1.0
+Dictionary v2 (v3.1),Visual,aesthetics,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,grindy,1,0,1.0
+Dictionary v2 (v3.1),Story,main character,1,0,1.0
+Dictionary v2 (v3.1),Technical,lags,1,0,1.0
+Dictionary v2 (v3.1),Price,worth $,1,0,1.0
+Dictionary v2 (v3.1),Price,discounted,1,0,1.0
+Dictionary v2 (v3.1),Technical,fpss,1,0,1.0
+Dictionary v2 (v3.1),Visual,looks very good,1,0,1.0
+Dictionary v2 (v3.1),Visual,graphic,1,0,1.0
+Dictionary v2 (v3.1),Visual,look really good,1,0,1.0
+Dictionary v2 (v3.1),Technical,freezing,1,0,1.0
+Dictionary v2 (v3.1),Technical,lagging,1,0,1.0
+Dictionary v2 (v3.1),Price,paywall,1,0,1.0
+Dictionary v2 (v3.1),Price,$5,1,0,1.0
+Dictionary v2 (v3.1),Price,$15,1,0,1.0
+Dictionary v2 (v3.1),Price,5 eur,1,0,1.0
+Dictionary v2 (v3.1),Audio,voice-over,1,0,1.0
+Dictionary v2 (v3.1),Story,protagonists,1,0,1.0
+Dictionary v2 (v3.1),Visual,art directions,1,0,1.0
+Dictionary v2 (v3.1),Visual,art styles,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,controllers,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,qol,1,0,1.0
+Dictionary v2 (v3.1),Audio,voice-acting,1,0,1.0
+Dictionary v2 (v3.1),Story,well-written,1,0,1.0
+Dictionary v2 (v3.1),Story,narratives,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,uis,1,0,1.0
+Dictionary v2 (v3.1),Price,worth the money,1,0,1.0
+Dictionary v2 (v3.1),Story,plots,1,0,1.0
+Dictionary v2 (v3.1),Audio,narrator,1,0,1.0
+Dictionary v2 (v3.1),Price,$70,1,0,1.0
+Dictionary v2 (v3.1),Price,3 bucks,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,boss fight,1,0,1.0
+Dictionary v2 (v3.1),Story,world building,1,0,1.0
+Dictionary v2 (v3.1),Technical,run well,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,hud,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,kbm,1,0,1.0
+Dictionary v2 (v3.1),Technical,crashing,1,0,1.0
+Dictionary v2 (v3.1),Price,p2w,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,user interface,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,skill trees,1,0,1.0
+Dictionary v2 (v3.1),Price,moneys,1,0,1.0
+Dictionary v2 (v3.1),Price,3.99 usd,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,enemy ai,1,0,1.0
+Dictionary v2 (v3.1),Story,questlines,1,0,1.0
+Dictionary v2 (v3.1),Story,romance,1,0,1.0
+Dictionary v2 (v3.1),Price,not worth $,1,0,1.0
+Dictionary v2 (v3.1),Price,worth 5,1,0,1.0
+Dictionary v2 (v3.1),Story,main characters,1,0,1.0
+Dictionary v2 (v3.1),Audio,musical,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,game-play,1,0,1.0
+Dictionary v2 (v3.1),Visual,pixel-art,1,0,1.0
+Dictionary v2 (v3.1),Story,worldbuilding,1,0,1.0
+Dictionary v2 (v3.1),Technical,softlocked,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,grinding,1,0,1.0
+Dictionary v2 (v3.1),Technical,glitchy,1,0,1.0
+Dictionary v2 (v3.1),Technical,runs like crap,1,0,1.0
+Dictionary v2 (v3.1),Price,100 usd,1,0,1.0
+Dictionary v2 (v3.1),Story,companions,1,0,1.0
+Dictionary v2 (v3.1),Visual,aesthetically,1,0,1.0
+Dictionary v2 (v3.1),Gameplay,keybinds,1,0,1.0

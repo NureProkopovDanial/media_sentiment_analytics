@@ -1,0 +1,122 @@
+{
+  "model_id": "steam8-logreg-seed42",
+  "kind": "logreg",
+  "name": "Logistic Regression (TF-IDF)",
+  "version": "steam8-logreg-seed42",
+  "created_at": "2026-11-14T16:05:39.453213+00:00",
+  "classes": [
+    "Negative",
+    "Positive"
+  ],
+  "params": {},
+  "seed": 42,
+  "abstain_threshold": 0.6,
+  "dataset": {
+    "kind": "real",
+    "name": "Steam corpus (8 games, English)",
+    "source": "steam_api",
+    "target": "voted_up recommendation flag",
+    "split": {
+      "exact_duplicate_test_in_train": 0,
+      "groups_in_both": [
+        "Baldur's Gate 3",
+        "Cities: Skylines II",
+        "Counter-Strike 2",
+        "Cyberpunk 2077",
+        "EA SPORTS FC 25",
+        "Hades",
+        "Stardew Valley",
+        "Starfield"
+      ],
+      "id_overlap": 0,
+      "n_train": 2986,
+      "n_val": 640,
+      "n_test": 640
+    },
+    "rows": 4266
+  },
+  "metrics": {
+    "accuracy": 0.828125,
+    "balanced_accuracy": 0.8237462908743185,
+    "macro_f1": 0.8253968253968254,
+    "weighted_f1": 0.8275111607142858,
+    "macro_precision": 0.8284082840828408,
+    "macro_recall": 0.8237462908743185,
+    "confusion_matrix": [
+      [
+        305,
+        46
+      ],
+      [
+        64,
+        225
+      ]
+    ],
+    "classes": [
+      "Negative",
+      "Positive"
+    ],
+    "classification_report": {
+      "Negative": {
+        "precision": 0.8265582655826558,
+        "recall": 0.8689458689458689,
+        "f1-score": 0.8472222222222222,
+        "support": 351.0
+      },
+      "Positive": {
+        "precision": 0.8302583025830258,
+        "recall": 0.7785467128027682,
+        "f1-score": 0.8035714285714286,
+        "support": 289.0
+      },
+      "accuracy": 0.828125,
+      "macro avg": {
+        "precision": 0.8284082840828408,
+        "recall": 0.8237462908743185,
+        "f1-score": 0.8253968253968254,
+        "support": 640.0
+      },
+      "weighted avg": {
+        "precision": 0.8282290635406355,
+        "recall": 0.828125,
+        "f1-score": 0.8275111607142858,
+        "support": 640.0
+      }
+    },
+    "n_eval": 640,
+    "accuracy_ci95": [
+      0.8015625,
+      0.85625
+    ],
+    "macro_f1_ci95": [
+      0.7970698900998603,
+      0.853014382235812
+    ],
+    "precision_pos": 0.8302583025830258,
+    "recall_pos": 0.7785467128027682,
+    "f1_pos": 0.8035714285714286,
+    "roc_auc": 0.9111091394828419,
+    "avg_precision": 0.8971330664447875,
+    "brier": 0.12611227141710946,
+    "ece": 0.07845005975728414,
+    "abstention": {
+      "threshold": 0.6,
+      "coverage": 0.84375,
+      "accuracy_on_covered": 0.8666666666666667
+    },
+    "train_seconds": 0.92,
+    "inference_ms_per_1000": 197.26,
+    "model_size_bytes": 1256790
+  },
+  "cross_validation": null,
+  "has_neutral_class": false,
+  "versions": {
+    "python": "3.10.0",
+    "sklearn": "1.7.2",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "app": "3.1.0",
+    "vaderSentiment": "3.3.2"
+  },
+  "calibration_note": "ECE 0.078 on the E1 random-split test set"
+}

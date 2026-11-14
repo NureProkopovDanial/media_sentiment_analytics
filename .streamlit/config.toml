@@ -1,0 +1,14 @@
+[server]
+maxUploadSize = 50
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# no Python tracebacks for visitors; errors are logged on the server (Manage app -> Logs on Community Cloud)
+showErrorDetails = false
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#3b6ea8"
