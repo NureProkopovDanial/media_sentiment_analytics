@@ -1,12 +1,5 @@
-"""Local explanations for single predictions.
-
-* Logistic regression / calibrated linear SVM: coefficient x TF-IDF value (exact for the linear score; for the calibrated
-  SVM the coefficients of the calibrated sub-models are averaged, which approximates the sigmoid-calibrated score).
-* Naive Bayes: difference of class log-likelihoods x TF-IDF value (the class log-odds contribution of each feature).
-* Any other model (Random Forest): occlusion - drop one token at a time and measure the change in the predicted-class
-  probability. Global feature importance is NOT used as a local explanation.
-All outputs describe model behaviour, not causal effects of words.
-"""
+# LR/SVM: коефіцієнт × TF-IDF (для каліброваного SVM коефіцієнти усереднено – наближення); NB: різниця
+# логарифмів правдоподібності × TF-IDF; інші моделі – оклюзія токенів. Це поведінка моделі, а не причинний вплив слів.
 from __future__ import annotations
 
 import numpy as np
@@ -43,7 +36,7 @@ def explain_local(pipe, text: str, top_k: int = 8) -> dict:
     scores = None
     method = scope = None
     if len(classes) == 2:
-        sign = 1.0 if pred_i == 1 else -1.0   # score oriented towards the predicted class
+        sign = 1.0 if pred_i == 1 else -1.0
         coef = _linear_coef(clf)
         if coef is not None and coef.shape[0] == 1:
             scores = {names[i]: float(vec[0, i] * coef[0, i]) * sign for i in idx}

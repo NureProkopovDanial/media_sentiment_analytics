@@ -1,5 +1,3 @@
-"""Smoke tests for the research pages (Start, Experiments, Game comparison, Annotation) with real page data.
-The experiment bundle is produced from the SYNTHETIC fixture by the real scripts/run_experiments.py; numbers are meaningless."""
 import shutil
 import sys
 from pathlib import Path

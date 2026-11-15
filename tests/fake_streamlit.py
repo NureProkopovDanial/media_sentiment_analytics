@@ -1,5 +1,4 @@
-"""Minimal stand-in for the Streamlit API, used ONLY to smoke-run app.py where streamlit is not installed.
-It returns widget defaults, can 'click' named buttons and records messages. It does not validate real Streamlit behaviour."""
+# Мінімальна заміна Streamlit лише для смоук-тестів app.py без встановленого streamlit; реальної поведінки не перевіряє.
 from __future__ import annotations
 
 import types

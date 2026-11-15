@@ -1,5 +1,3 @@
-"""Runs app.py in REAL Streamlit (streamlit.testing.v1.AppTest) for every page. Skipped where Streamlit is not installed
-(e.g. the development sandbox); executed by `python scripts/run_all.py` on the author's computer."""
 from pathlib import Path
 
 import pytest
@@ -31,7 +29,6 @@ def test_single_review_in_real_streamlit(predictor):
 
 
 def test_real_bundle_pages_if_present(monkeypatch):
-    """When the repository already contains real results, the research pages must render them."""
     root = Path(APP).parent
     if not (root / "results" / "manifest.json").exists():
         pytest.skip("no bundled results yet")

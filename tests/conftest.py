@@ -40,7 +40,6 @@ def trained(splits):
 
 @pytest.fixture()
 def predictor(splits):
-    """A saved + reloaded logreg Predictor (exercises persistence)."""
     from media_sentiment.models import Predictor, load_model, train_and_evaluate
     tr, va, te, _ = splits
     meta = train_and_evaluate("logreg", tr, va, te, dataset_info={"kind": "synthetic_fixture", "name": "fx"}, cv_folds=0, save=True)

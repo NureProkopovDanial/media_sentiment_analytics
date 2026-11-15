@@ -1,4 +1,3 @@
-"""UI helpers: Ukrainian formatting and Vega-Lite chart specifications (pure dict builders, no Streamlit needed)."""
 import json
 import math
 
@@ -21,7 +20,7 @@ def _walk(o):
 
 
 def check(spec):
-    s = json.dumps(spec, allow_nan=False, ensure_ascii=False)         # must be valid JSON for the browser (no NaN / numpy types)
+    s = json.dumps(spec, allow_nan=False, ensure_ascii=False)  # має бути коректним JSON для браузера (без NaN і типів numpy)
     assert spec["$schema"].endswith("v5.json") and spec["data"]["values"]
     assert not any(isinstance(v, float) and math.isnan(v) for v in _walk(spec))
     return s
@@ -82,12 +81,11 @@ def test_experiment_charts():
 
 @pytest.mark.parametrize("src", ["app.py"])
 def test_no_leftover_english_ui_strings(src):
-    """Guard against untranslated user-facing strings in widget/message calls."""
     import re
     from pathlib import Path
     code = Path(__file__).resolve().parents[1].joinpath(src).read_text(encoding="utf-8")
     calls = re.findall(r'st\.(?:button|header|subheader|title|info|warning|error|success|caption|markdown|selectbox|radio|text_input|'
                        r'number_input|slider|checkbox|multiselect|download_button|expander|tabs)\(\s*f?"([^"]+)"', code)
-    allowed = {"Navigate"}                     # internal, label hidden (label_visibility="collapsed")
+    allowed = {"Navigate"}
     english = [c for c in calls if c not in allowed and re.search(r"\b(the|and|of|to|is|Run|Save|Download|Select|Choose|No |Please)\b", c)]
     assert not english, english

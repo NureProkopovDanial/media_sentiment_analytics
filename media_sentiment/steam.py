@@ -1,20 +1,5 @@
-"""Steam review retrieval via the official IUserReviewsService/GetAppReviews/v1 Web API.
-
-Documented in Valve's Steamworks docs (partner.steamgames.com/doc/webapi/IUserReviewsService):
-  GET https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/
-  key optional (an app-associated key raises the rate limit), cursor pagination, num_per_page <= 100,
-  integer enums for filter / review_type / purchase_type, languages as array, playtime values in MINUTES.
-
-LIVE CHECK (2026-11-12, from a normal browser, no key): the endpoint returned HTTP 200 with
-{"response": {"query_summary", "reviews", "cursor", "total_matching"}} for 12 app ids; review objects carry
-recommendationid, author{steamid, playtime_*}, language, review, timestamp_created/updated, voted_up, votes_up,
-votes_funny, weighted_vote_score, comment_count, steam_purchase, received_for_free, written_during_early_access,
-primarily_steam_deck, refunded. The legacy store.steampowered.com/appreviews/<id>?json=1 URL redirected to the
-store front page (no JSON) and is therefore not used.
-
-Privacy: the author's steamid is never read or stored. Review ids can be pseudonymised (see `pseudonymise_ids`)
-before data is saved or exported.
-"""
+# Офіційний Steam Web API IUserReviewsService/GetAppReviews/v1 (застаріла адреса /appreviews веде на сторінку магазину).
+# Конфіденційність: steamid автора не зчитується й не зберігається.
 from __future__ import annotations
 
 import hashlib
@@ -37,7 +22,7 @@ PURCHASE_TYPE = {"steam": 0, "all": 1, "non_steam": 2}
 
 
 class SteamError(RuntimeError):
-    """User-facing Steam API problem."""
+    """Помилка Steam API, яку показують користувачеві."""
 
 
 class SteamRateLimited(SteamError):
@@ -48,7 +33,7 @@ class SteamRateLimited(SteamError):
 class FetchResult:
     df: pd.DataFrame
     pages: int
-    stopped_reason: str          # "limit", "end", "repeat_cursor", "cancelled"
+    stopped_reason: str  # "limit", "end", "repeat_cursor", "cancelled"
     total_matching: int | None
     query_summary: dict | None = None
     params: dict | None = None
@@ -58,8 +43,6 @@ _URL_RE = re.compile(r"(?:store\.steampowered\.com|steamcommunity\.com)/app/(\d+
 
 
 def validate_app_id(app_id: str) -> int:
-    """Accepts a numeric App ID or a Steam store / community URL such as
-    https://store.steampowered.com/app/1145360/Hades/ ."""
     s = str(app_id).strip()
     m = _URL_RE.search(s)
     if m:
@@ -70,7 +53,7 @@ def validate_app_id(app_id: str) -> int:
 
 
 def pseudonymise_ids(df: pd.DataFrame, appid: int | str) -> pd.DataFrame:
-    """Replace Steam recommendation ids with a salted hash (stable for the same app+review, not reversible to a URL)."""
+    """Замінює id рекомендацій солоним хешем: стабільний для гри й відгуку, не відновлюється в URL."""
     out = df.copy()
     out["review_id"] = [hashlib.sha1(f"msa:{appid}:{r}".encode()).hexdigest()[:16] for r in out["review_id"]]
     return out
@@ -122,7 +105,6 @@ def _num(x) -> float | None:
 
 
 def parse_reviews(payload: dict) -> list[dict]:
-    """Convert one GetAppReviews page into canonical records. Tolerates the response being wrapped in 'response'."""
     body = payload.get("response", payload)
     if not isinstance(body, dict) or "reviews" not in body and "query_summary" not in body:
         raise SteamError("Неочікувана структура відповіді Steam (немає 'reviews').")
@@ -155,7 +137,6 @@ def fetch_reviews(app_id: str, *, max_reviews: int = 500, review_type: str = "al
                   progress: Callable[[int, int], None] | None = None,
                   should_cancel: Callable[[], bool] | None = None, session: requests.Session | None = None,
                   sleep: Callable[[float], None] = time.sleep, pause_s: float = 0.4) -> FetchResult:
-    """Cursor-paginated retrieval bounded by `max_reviews`. Duplicates across pages are dropped by recommendation id."""
     appid = validate_app_id(app_id)
     max_reviews = max(1, min(int(max_reviews), 5000))
     session = session or requests.Session()
@@ -207,7 +188,6 @@ def fetch_reviews(app_id: str, *, max_reviews: int = 500, review_type: str = "al
 
 
 def fetch_game_name(app_id: str, session: requests.Session | None = None) -> str | None:
-    """Best-effort store lookup of the game name; returns None on any failure (name is cosmetic)."""
     try:
         r = (session or requests).get(STORE_DETAILS, params={"appids": validate_app_id(app_id)},
                                       timeout=get_settings().http_timeout_s)

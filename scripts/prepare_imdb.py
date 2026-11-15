@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Convert an already-downloaded, extracted Stanford 'aclImdb' folder (train/{pos,neg}, test/{pos,neg}) to a CSV.
-
-This script does NOT download anything. Check the dataset's terms yourself before use.
-    python scripts/prepare_imdb.py --root aclImdb --out imdb.csv [--limit-per-class 5000]
-"""
+# Конвертує вже завантажену теку aclImdb у CSV; нічого не завантажує – умови використання набору перевірте самостійно.
 import argparse
 import csv
 from pathlib import Path

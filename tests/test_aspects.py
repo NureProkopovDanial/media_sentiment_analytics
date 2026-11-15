@@ -9,9 +9,9 @@ def res(text, prof=GAME_ASPECTS):
 
 
 def test_word_boundaries_no_substring_false_positives():
-    r = res("The sounds of the thunderstorm in my room were loud")   # 'ui' in 'quiet'-like substrings must not match UI
+    r = res("The sounds of the thunderstorm in my room were loud")  # «ui» всередині інших слів не має спрацьовувати
     assert "Controls & UI" not in res("It was a quiet and fluid evening")
-    assert "Bugs & Stability" not in res("The debugging tools are great")   # 'debugging' != bug*  (prefix 'bug' not at word start)
+    assert "Bugs & Stability" not in res("The debugging tools are great")  # «debugging» не є bug* (префікс не на початку слова)
 
 
 def test_missing_aspect_is_not_reported_as_neutral():
@@ -61,24 +61,24 @@ def test_clause_split():
     assert len(split_clauses("good but bad however fine")) == 3
 
 
-# ----------------------------------------------------------------------------- v2 dictionary: false-positive regressions
+# словник v2: регресійні тести на хибні спрацювання
 import pytest  # noqa: E402
 
 from media_sentiment.aspects import GAME_ASPECTS_V1, detect_aspects  # noqa: E402
 
 
 @pytest.mark.parametrize("text,aspect", [
-    ("A modern take on an old model of design", "Content & Replayability"),          # mod* -> modern/model
-    ("I bought it online during the summer sale", "Multiplayer & Networking"),        # online purchase
-    ("Looking forward to the sequel, look at the roadmap", "Graphics & Visuals"),    # look*
-    ("It was worth the wait", "Price & Monetization"),                                # generic 'worth'
-    ("The game has a lot of value as a sequel", "Price & Monetization"),             # generic 'value'
-    ("You take control of a city and its people", "Controls & UI"),                   # control (verb/noun)
-    ("It sounds like fun on paper", "Audio & Soundtrack"),                            # 'sounds like'
-    ("A never-ending stream of content creators", "Story & Narrative"),               # never-ending
-    ("Learning through trial and error", "Bugs & Stability"),                         # 'error'
-    ("The costumes are cute", "Price & Monetization"),                                # cost* -> costume
-    ("In-game money is easy to earn", "Price & Monetization"),                        # in-game currency
+    ("A modern take on an old model of design", "Content & Replayability"),
+    ("I bought it online during the summer sale", "Multiplayer & Networking"),
+    ("Looking forward to the sequel, look at the roadmap", "Graphics & Visuals"),
+    ("It was worth the wait", "Price & Monetization"),
+    ("The game has a lot of value as a sequel", "Price & Monetization"),
+    ("You take control of a city and its people", "Controls & UI"),
+    ("It sounds like fun on paper", "Audio & Soundtrack"),
+    ("A never-ending stream of content creators", "Story & Narrative"),
+    ("Learning through trial and error", "Bugs & Stability"),
+    ("The costumes are cute", "Price & Monetization"),
+    ("In-game money is easy to earn", "Price & Monetization"),
     ("I joined their Discord server", "Multiplayer & Networking"),
 ])
 def test_v2_false_positives_removed(text, aspect):
@@ -91,7 +91,6 @@ def test_v2_false_positives_removed(text, aspect):
     ("Looking forward to the sequel", "Graphics & Visuals"),
 ])
 def test_v1_had_these_false_positives(text, aspect):
-    """Documents the v1 behaviour that motivated v2 (used in the E2 comparison)."""
     assert aspect in detect_aspects(text, GAME_ASPECTS_V1)
 
 

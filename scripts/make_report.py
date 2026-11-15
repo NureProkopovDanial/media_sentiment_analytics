@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Build docs/RESULTS.md (Ukrainian) from the CSV/JSON files in results/. Numbers are copied, never typed by hand.
-
-    python scripts/make_report.py
-"""
 from __future__ import annotations
 
 import json
@@ -39,7 +35,7 @@ def f(x, d=3, pct=False) -> str:
 
 
 def md(df: pd.DataFrame, cols: dict[str, tuple[str, callable]]) -> str:
-    """cols: {column: (header, formatter)}"""
+    """cols: {стовпець: (заголовок, форматер)}."""
     keys = [c for c in cols if c in df.columns]
     lines = ["| " + " | ".join(cols[c][0] for c in keys) + " |", "|" + "---|" * len(keys)]
     for _, r in df.iterrows():

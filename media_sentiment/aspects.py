@@ -1,20 +1,6 @@
-"""Transparent dictionary/rule-based aspect sentiment baseline (NOT a trained contextual ABSA model).
-
-Pipeline: sentence split -> contrast-clause split (but/however/although...) -> sub-split on and/comma/semicolon
-when both parts carry different aspects -> keyword matching with exclusion rules -> per-segment lexicon score.
-Unmentioned aspects are reported as absent (never as neutral).
-
-Keyword syntax (one list per aspect, so profiles stay plain ``dict[str, list[str]]``):
-  ``word``        exact word or phrase (optional plural "s"; spaces in phrases also match hyphens)
-  ``word*``       prefix match (``crash*`` -> crash, crashes, crashing)
-  ``re:<regex>``  raw case-insensitive regular expression (author controls the boundaries)
-  ``!<pattern>``  EXCLUSION: an include match that overlaps an exclusion match is discarded
-                  (e.g. ``!sounds like`` stops "it sounds like fun" from counting as Audio).
-
-Version history: ``GAME_ASPECTS_V1`` is the v3.0 dictionary, kept unchanged for the E2 comparison;
-``GAME_ASPECTS`` (v2) fixes the false positives documented in docs/AUDIT_V3_1.md (mod* -> modern/model,
-online -> purchases, look* -> "looking forward", worth/value -> generic praise, control*/menu*/sound* too broad).
-"""
+# Словниковий метод на правилах (не навчена контекстна ABSA-модель). Синтаксис шаблонів: «слово» (точний збіг,
+# можливе -s), «префікс*», «re:регулярний вираз», «!шаблон» – виключення: збіг, що перетинається з ним, відкидається.
+# GAME_ASPECTS_V1 – незмінний словник v1 для порівняння в експерименті E2; GAME_ASPECTS – словник v2.
 from __future__ import annotations
 
 import re
@@ -24,7 +10,6 @@ from functools import lru_cache
 from .lexicon import Scorer, get_scorer
 from .preprocessing import normalise_unicode, strip_markup
 
-# ----------------------------------------------------------------------------- v1 (v3.0) - kept for comparison only
 GAME_ASPECTS_V1: dict[str, list[str]] = {
     "Graphics & Visuals": ["graphic*", "visual*", "animation*", "art style", "art direction", "texture*", "lighting",
                            "look*", "environment*", "scenery", "aesthetic*", "particle effect*", "cinematic*", "shader*"],
@@ -49,7 +34,6 @@ GAME_ASPECTS_V1: dict[str, list[str]] = {
                              "money", "refund*", "greed*", "cash grab", "dollars"],
 }
 
-# ----------------------------------------------------------------------------- v2 (default)
 _ADJ = (r"(?:great|good|amazing|beautiful|gorgeous|stunning|incredible|awesome|fantastic|nice|pretty|ugly|bad|"
         r"terrible|awful|horrible|dated|outdated|bland|realistic|gross|cheap|weird|janky|fine|decent|sharp|blurry)")
 _RUN = r"(?:smooth(?:ly)?|well|great|fine|good|perfectly|flawless(?:ly)?|poorly|bad(?:ly)?|terribl[ey]|awful(?:ly)?|horribl[ey]|like (?:crap|garbage|trash|a dream|butter))"
@@ -165,7 +149,6 @@ class AspectMatcher:
     exclude: re.Pattern | None
 
     def find(self, text: str) -> list[str]:
-        """Matched keyword strings in `text` that are not covered by an exclusion rule."""
         bad = [m.span() for m in self.exclude.finditer(text)] if self.exclude else []
         out = []
         for m in self.include.finditer(text):
@@ -183,7 +166,7 @@ class AspectMatcher:
 def _compile(profile_key: tuple) -> dict[str, AspectMatcher]:
     out = {}
     for aspect, kws in profile_key:
-        # longer patterns first so the reported keyword is the most specific one ("sound design" before "sound")
+        # довші шаблони першими, щоб доказом було найточніше ключове слово
         inc = [_kw_regex(k) for k in sorted((k for k in kws if not k.startswith("!")), key=len, reverse=True)]
         exc = [_kw_regex(k[1:]) for k in kws if k.startswith("!")]
         out[aspect] = AspectMatcher(re.compile("|".join(inc), re.I) if inc else re.compile(r"(?!x)x"),
@@ -196,7 +179,6 @@ def matchers_for(profile: dict[str, list[str]]) -> dict[str, AspectMatcher]:
 
 
 def detect_aspects(text: str, profile: dict[str, list[str]]) -> dict[str, list[str]]:
-    """Aspect detection only (no sentiment): {aspect: [matched keywords]} for the whole text."""
     if not isinstance(text, str) or not text.strip():
         return {}
     t = normalise_unicode(strip_markup(text))
@@ -211,7 +193,7 @@ def detect_aspects(text: str, profile: dict[str, list[str]]) -> dict[str, list[s
 def make_profile(base: dict[str, list[str]], enabled: list[str] | None = None,
                  merge: dict[str, list[str]] | None = None, extra_keywords: dict[str, list[str]] | None = None
                  ) -> dict[str, list[str]]:
-    """Return a configured profile. `merge` = {new_name: [existing aspects to merge]}."""
+    """merge = {нова_назва: [наявні аспекти для об'єднання]}."""
     prof = {k: list(v) for k, v in base.items() if enabled is None or k in enabled}
     for aspect, kws in (extra_keywords or {}).items():
         prof.setdefault(aspect, []).extend(kws)
@@ -242,10 +224,10 @@ def _label(comp: float) -> str:
 @dataclass
 class AspectMention:
     aspect: str
-    label: str            # Positive / Negative / Neutral  (a mention exists, so Neutral is meaningful here)
+    label: str  # згадка є, тому Neutral тут змістовний
     compound: float
-    snippet: str          # the text segment that was scored (evidence)
-    matched: str = ""     # keyword(s) that triggered the aspect
+    snippet: str
+    matched: str = ""
 
 
 @dataclass
@@ -253,8 +235,6 @@ class AspectResult:
     mentions: list[AspectMention] = field(default_factory=list)
 
     def by_aspect(self) -> dict[str, dict]:
-        """One verdict per aspect: mean compound over its mentions. `mixed` is True when the same review contains
-        both a positive and a negative mention of the aspect."""
         out: dict[str, list[AspectMention]] = {}
         for m in self.mentions:
             out.setdefault(m.aspect, []).append(m)
@@ -270,7 +250,6 @@ class AspectResult:
 
 
 def _segments(clause: str, matchers: dict[str, AspectMatcher], scorer: Scorer) -> list[str]:
-    """Split on conjunctions only where it separates different aspects; merge segments lacking sentiment."""
     parts = [p.strip() for p in CONJ_RE.split(clause) if p and p.strip()]
     if len(parts) < 2:
         return [clause]
@@ -278,7 +257,7 @@ def _segments(clause: str, matchers: dict[str, AspectMatcher], scorer: Scorer) -
     merged: list[str] = []
     cur, cur_aspects = parts[0], aspects_in[0]
     for p, asp in zip(parts[1:], aspects_in[1:]):
-        # keep split only if both sides have a different aspect AND the current side carries sentiment itself
+        # ділимо лише між різними аспектами й коли ліва частина має власну тональність
         if cur_aspects and asp and cur_aspects != asp and scorer.compound(cur) != 0.0:
             merged.append(cur)
             cur, cur_aspects = p, asp

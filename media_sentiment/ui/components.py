@@ -1,4 +1,3 @@
-"""Small reusable Streamlit building blocks (page header, KPI cards, charts, tables, badges)."""
 from __future__ import annotations
 
 from html import escape
@@ -19,7 +18,7 @@ def header(title: str, subtitle: str | None = None) -> None:
 
 
 def kpis(cards: list[dict]) -> None:
-    """cards: [{label, value, sub?, help?, accent?}] rendered as a responsive grid of cards."""
+    """cards: [{label, value, sub?, help?, accent?}]."""
     html = ['<div class="msa-kpis">']
     for c in cards:
         tip = f' <span class="tip" title="{escape(c["help"])}">ⓘ</span>' if c.get("help") else ""
@@ -39,7 +38,6 @@ SENT_PILL = {"Positive": "pos", "Negative": "neg", "Uncertain": "unc", "Unsuppor
 
 
 def chart(spec: dict) -> None:
-    """Vega-Lite chart that fills the container width (new and older Streamlit signatures)."""
     try:
         st.vega_lite_chart(spec, width="stretch")
     except TypeError:
@@ -59,7 +57,6 @@ def table(df, column_config: dict | None = None, height: int | None = None) -> N
 
 
 def pct_col(label: str, help: str | None = None):
-    """Percentage column for 0..1 values (rendered as e.g. 84.5%)."""
     return st.column_config.NumberColumn(label, help=help, format="percent")
 
 
@@ -76,15 +73,14 @@ def text_col(label: str, help: str | None = None, width: str | None = None):
 
 
 def sections(options: dict[str, str], key: str) -> str:
-    """Section switcher used instead of st.tabs where a section holds charts: only the selected section is rendered,
-    so charts are always drawn while visible (Vega charts in initially hidden tabs may stay blank) and hidden
-    sections cost nothing. Returns the selected option key."""
+    """Перемикач розділів замість st.tabs: малюється лише вибраний розділ (графіки Vega у прихованих
+    вкладках можуть лишатися порожніми). Повертає ключ вибраного розділу."""
     keys = list(options)
     if st.session_state.get(key) not in keys:
         st.session_state[key] = keys[0]
     try:
         v = st.segmented_control("Розділ", keys, format_func=options.get, key=key, label_visibility="collapsed")
-    except AttributeError:                       # Streamlit < 1.40
+    except AttributeError:  # Streamlit < 1.40
         v = st.radio("Розділ", keys, format_func=options.get, key=key, horizontal=True, label_visibility="collapsed")
     return v if v in keys else keys[0]
 

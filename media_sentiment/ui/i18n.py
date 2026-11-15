@@ -1,10 +1,9 @@
-"""Ukrainian user-interface vocabulary. Internal keys (aspect names, labels, model kinds) stay English so that stored
-data, tests and APIs are unaffected; everything shown to the user goes through these maps."""
+# Внутрішні ключі (аспекти, мітки, моделі) лишаються англійськими – від них залежать дані, тести й API;
+# користувачеві все показується через ці словники.
 from __future__ import annotations
 
 import math
 
-# ----------------------------------------------------------------------------- navigation
 PAGES: dict[str, str] = {
     "home": ":material/home: Головна",
     "import": ":material/download: Завантаження відгуків",
@@ -18,7 +17,6 @@ PAGES: dict[str, str] = {
 }
 PAGE_TITLES = {k: v.split(": ", 1)[1] for k, v in PAGES.items()}
 
-# ----------------------------------------------------------------------------- labels
 SENTIMENT = {"Positive": "Позитивний", "Negative": "Негативний", "Neutral": "Нейтральний", "Uncertain": "Невизначено",
              "Unsupported": "Не підтримується", "Mixed": "Змішаний", "Unclear": "Незрозуміло",
              "Mixed / neutral": "Змішаний / нейтральний"}
@@ -32,7 +30,7 @@ ASPECTS = {
     "Content & Replayability": "Контент і реіграбельність", "Price & Monetization": "Ціна та монетизація",
     "Acting & Performances": "Акторська гра", "Direction": "Режисура", "Cinematography & Visuals": "Операторська робота",
     "Plot & Narrative": "Сюжет", "Editing & Pacing": "Монтаж і темп", "Soundtrack & Sound": "Музика і звук",
-    # benchmark (E2) aspects
+    # аспекти еталона E2
     "Story": "Сюжет", "Gameplay": "Геймплей", "Visual": "Візуал", "Audio": "Звук", "Technical": "Технічні",
     "Price": "Ціна", "Recommended": "Рекомендація", "Suggestion": "Пропозиції",
 }
@@ -70,7 +68,6 @@ def model(name: str) -> str:
     return MODEL_NAME.get(name, MODEL_SHORT.get(name, name))
 
 
-# ----------------------------------------------------------------------------- number formatting (Ukrainian style)
 def _bad(x) -> bool:
     try:
         return x is None or (isinstance(x, float) and math.isnan(x))
@@ -79,7 +76,6 @@ def _bad(x) -> bool:
 
 
 def num(x, d: int = 0) -> str:
-    """4266 -> '4 266'; 0.8421 (d=3) -> '0,842'."""
     if _bad(x):
         return "–"
     s = f"{x:,.{d}f}".replace(",", " ").replace(".", ",")
@@ -87,7 +83,6 @@ def num(x, d: int = 0) -> str:
 
 
 def pct(x, d: int = 1) -> str:
-    """0.845 -> '84,5 %'."""
     if _bad(x):
         return "–"
     return f"{x * 100:.{d}f}".replace(".", ",") + " %"
@@ -100,7 +95,6 @@ def ci(lo, hi, d: int = 0) -> str:
 
 
 def plural(n: int, one: str, few: str, many: str) -> str:
-    """Ukrainian plural: 1 відгук, 2 відгуки, 5 відгуків."""
     n = abs(int(n))
     if n % 10 == 1 and n % 100 != 11:
         return one

@@ -1,8 +1,5 @@
-"""DEVELOPMENT/TEST FIXTURE ONLY: a small synthetic, templated review corpus.
-
-Models trained on this data are marked `dataset_kind='synthetic_fixture'`; their metrics say nothing about
-real-world accuracy and must never be reported as research results.
-"""
+# Лише для розробки й тестів: синтетичний шаблонний корпус. Метрики моделей на ньому нічого не говорять
+# про якість на реальних відгуках і не можуть подаватися як результати дослідження.
 from __future__ import annotations
 
 import random
@@ -28,7 +25,7 @@ def synthetic_reviews(n_per_class: int = 200, seed: int = 42) -> pd.DataFrame:
             w, w2 = rng.sample(words, 2)
             a, b = rng.sample(ASPECTS, 2)
             t = rng.choice(TEMPLATES).format(a=a, b=b, w=w, w2=w2, w_cap=w.capitalize())
-            if rng.random() < 0.2:  # negated opposite-polarity phrasing for negation coverage
+            if rng.random() < 0.2:
                 other = (NEG if label == "Positive" else POS)[rng.randrange(15)]
                 t = f"The {a} was not {other}. {t}"
             rows.append((t, label))

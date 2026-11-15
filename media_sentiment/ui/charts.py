@@ -1,5 +1,3 @@
-"""Interactive charts as Vega-Lite specifications (rendered natively by st.vega_lite_chart; no extra dependency).
-All labels are Ukrainian; data values are embedded so every function is a pure, testable dict builder."""
 from __future__ import annotations
 
 import json
@@ -32,7 +30,6 @@ PCT = {"format": ".0%"}
 AXIS_PCT = {"format": ".0%", "tickCount": 5, "labelFlush": True}
 
 
-# ----------------------------------------------------------------------------- sentiment distribution
 def sentiment_distribution(counts: dict[str, int]) -> dict:
     order = ["Positive", "Negative", "Neutral", "Uncertain", "Unsupported"]
     rows = [{"key": k, "label": L.SENTIMENT_PLURAL.get(k, k), "n": int(v)} for k, v in counts.items() if v]
@@ -63,7 +60,7 @@ def probabilities(probs: dict[str, float]) -> dict:
 
 
 def trend(t: pd.DataFrame) -> dict:
-    """t: period, positive_share, negative_share, n (analytics.trends)."""
+    """t: period, positive_share, negative_share, n (результат analytics.trends)."""
     d = t.melt(id_vars=["period", "n"], value_vars=["positive_share", "negative_share"], var_name="k", value_name="share")
     d["label"] = d["k"].map({"positive_share": "Позитивні", "negative_share": "Негативні"})
     return _spec(d, height=230, mark={"type": "line", "point": True, "strokeWidth": 2},
@@ -75,9 +72,7 @@ def trend(t: pd.DataFrame) -> dict:
                                        {"field": "share", "title": "Частка", "format": ".1%"}, {"field": "n", "title": "Відгуків"}]})
 
 
-# ----------------------------------------------------------------------------- aspects
 def aspect_bars(stats: pd.DataFrame) -> dict:
-    """Stacked positive / neutral / negative share per aspect (review level), sorted by mentions."""
     s = stats.copy()
     s["aspect_uk"] = s["aspect"].map(L.aspect)
     s["neutral_share"] = (1 - s["positive_share"] - s["negative_share"]).clip(lower=0)
@@ -101,7 +96,7 @@ def aspect_bars(stats: pd.DataFrame) -> dict:
 
 
 def heatmap(long: pd.DataFrame, value: str, title: str, min_n: int, scheme: str = "reds") -> dict:
-    """long: game, aspect, mentions, <value>. Cells with fewer than min_n mentions are shown grey with '–'."""
+    """long: game, aspect, mentions, <value>; клітинки з менш ніж min_n згадками – сірі з «–»."""
     d = long[["game", "aspect", "mentions", value]].copy()
     d["aspect_uk"] = d["aspect"].map(L.aspect)
     d["ok"] = d["mentions"] >= min_n
@@ -125,7 +120,6 @@ def heatmap(long: pd.DataFrame, value: str, title: str, min_n: int, scheme: str 
 
 
 def recommend_vs_text(over: pd.DataFrame) -> dict:
-    """Per game: Steam recommendation share and text-classifier positive share, each with a 95 % Wilson interval."""
     rows = []
     for _, r in over.iterrows():
         if pd.notna(r.get("recommended_share")):
@@ -153,7 +147,6 @@ def recommend_vs_text(over: pd.DataFrame) -> dict:
                                                   {"field": "hi", "title": "ДІ до", "format": ".1%"}]}}])
 
 
-# ----------------------------------------------------------------------------- experiments
 def model_comparison(summary: pd.DataFrame, metric: str = "macro_f1", title: str = "Macro-F1") -> dict:
     d = summary[["model", "split", f"{metric}_mean", f"{metric}_std"]].copy()
     d.columns = ["model", "split", "mean", "std"]

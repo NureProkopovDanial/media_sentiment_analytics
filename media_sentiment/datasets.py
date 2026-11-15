@@ -1,4 +1,3 @@
-"""Dataset import, validation, label normalisation, de-duplication, splitting and leakage checks."""
 from __future__ import annotations
 
 import hashlib
@@ -33,11 +32,10 @@ COLUMN_HINTS = {
 
 
 class DatasetError(ValueError):
-    """User-facing dataset problem (bad file, missing columns, ...)."""
+    """Помилка набору даних, яку показують користувачеві."""
 
 
 def read_table(raw: bytes, filename: str) -> pd.DataFrame:
-    """Parse CSV/TSV/JSON/JSONL bytes safely (never executes content). Enforces size and row limits."""
     s = get_settings()
     if len(raw) > s.max_upload_mb * 1024 * 1024:
         raise DatasetError(f"Файл більший за дозволені {s.max_upload_mb} МБ.")
@@ -109,9 +107,8 @@ class PreparedDataset:
 
 
 def prepare_dataset(df: pd.DataFrame, mapping: dict[str, str | None], *, drop_duplicates: bool = True) -> PreparedDataset:
-    """Validate and normalise a raw frame into the canonical schema:
-    review_id, text, label (Positive/Negative/Neutral/None), published_at, playtime_hours, votes_helpful, language_guess.
-    """
+    """Нормалізує таблицю до схеми: review_id, text, label (Positive/Negative/Neutral/None),
+    published_at, playtime_hours, votes_helpful, language_guess."""
     text_col = mapping.get("text")
     if not text_col or text_col not in df.columns:
         raise DatasetError(f"Не знайдено колонку з текстом відгуку. Наявні колонки: {list(df.columns)}")
@@ -191,7 +188,6 @@ def prepare_dataset(df: pd.DataFrame, mapping: dict[str, str | None], *, drop_du
 
 
 def fingerprint(df: pd.DataFrame) -> str:
-    """Order-independent content hash (text + label) used for dataset versioning."""
     h = hashlib.sha256()
     rows = sorted(f"{t}\x1f{l}" for t, l in zip(df["text"].astype(str), df["label"].astype(str)))
     for r in rows:
@@ -199,10 +195,9 @@ def fingerprint(df: pd.DataFrame) -> str:
     return h.hexdigest()[:16]
 
 
-# ----------------------------------------------------------------------------- splitting & leakage
 def near_duplicate_pairs(train_texts: list[str], test_texts: list[str], threshold: float = 0.9,
                          max_items: int = 30_000, chunk: int = 2000) -> int:
-    """Count test items having a train item with word TF-IDF cosine >= threshold (leakage indicator)."""
+    """Кількість тестових відгуків, для яких є навчальний із косинусом TF-IDF >= threshold (індикатор витоку)."""
     if not train_texts or not test_texts:
         return 0
     if len(train_texts) > max_items or len(test_texts) > max_items:
@@ -219,8 +214,7 @@ def near_duplicate_pairs(train_texts: list[str], test_texts: list[str], threshol
 
 def make_splits(df: pd.DataFrame, val_size: float = 0.15, test_size: float = 0.15, seed: int | None = None,
                 near_dup_threshold: float = 0.9) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
-    """Stratified train/val/test split on labeled, processable rows. Exact duplicates are removed from val/test
-    if they appear in train (should not occur after dedup, but guarded); near-duplicate leakage is measured and reported."""
+    """Стратифікований поділ train/val/test; точні дублікати з train вилучаються з val/test, майже-дублікати рахуються."""
     seed = get_settings().random_state if seed is None else seed
     lab = df[(df["label"].notna()) & (df["status"] == OK)].copy()
     if lab["label"].nunique() < 2:

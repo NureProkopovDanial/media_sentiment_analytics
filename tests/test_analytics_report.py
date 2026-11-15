@@ -45,7 +45,7 @@ def test_trends_use_timestamps_and_disable_without():
     t = A.trends(df, "W")
     assert t is not None and t["n"].sum() == 60 and t["period"].is_monotonic_increasing
     assert A.trends(df.assign(published_at=pd.NaT), "W") is None
-    assert A.trends(frame(["Positive"] * 3, step_hours=1), "D") is None      # a single period -> no timeline
+    assert A.trends(frame(["Positive"] * 3, step_hours=1), "D") is None
 
 
 def test_aspect_stats_reliability_and_missing():
@@ -55,7 +55,7 @@ def test_aspect_stats_reliability_and_missing():
     g = st.set_index("aspect")
     assert g.loc["Graphics", "reliable"] and not g.loc["Audio", "reliable"]
     assert g.loc["Graphics", "coverage"] == 0.4 and g.loc["Graphics", "negative_share"] == 0.75
-    assert list(A.top_aspects(st, "criticized")["aspect"]) == ["Graphics"]       # unreliable Audio not ranked
+    assert list(A.top_aspects(st, "criticized")["aspect"]) == ["Graphics"]
 
 
 def test_assessment_insufficient_evidence():
@@ -65,12 +65,12 @@ def test_assessment_insufficient_evidence():
 
 
 def test_assessment_uses_lower_bound_and_aspects():
-    df = frame(["Negative"] * 80 + ["Positive"] * 120)           # 40% negative, Wilson lower bound ~33% > 30%
+    df = frame(["Negative"] * 80 + ["Positive"] * 120)  # 40 % негативу, нижня межа Вільсона ≈33 % > 30 %
     k = A.compute_kpis(df, ["Negative", "Positive"])
     asp = pd.DataFrame({"review_id": [str(i) for i in range(60)], "aspect": "Bugs & Stability", "label": "Negative", "compound": -0.6, "snippet": "crashes"})
     a = A.assess(k, A.aspect_stats(asp, 200))
     assert a.level == "elevated"
-    # 35% negative has lower bound ~29% -> only 'watch': the CI, not the point estimate, drives the level
+    # 35 % негативу: нижня межа ≈29 % – лише «watch»; рівень визначає ДІ, а не точкова оцінка
     k35 = A.compute_kpis(frame(["Negative"] * 70 + ["Positive"] * 130), ["Negative", "Positive"])
     assert A.assess(k35, A.aspect_stats(asp.head(0), 200)).level == "watch"
     assert any("збо" in r.lower() or "баг" in r.lower() for r in a.recommendations)

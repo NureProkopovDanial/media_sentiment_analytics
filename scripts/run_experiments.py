@@ -60,8 +60,7 @@ def download_benchmark(session: requests.Session | None = None) -> tuple[pd.Data
     out = {}
     s = session or requests.Session()
     for split in ("train", "test"):
-        # v2 cache: ASCII-escaped JSON, one object per "\n" line (v1 used splitlines(), which also splits on U+2028
-        # and other separators that occur inside review texts -> broken JSON)
+        # кеш v2: JSON з ASCII-екрануванням, один об'єкт на рядок (splitlines() розривав тексти з U+2028)
         cache = BENCH_DIR / f"{split}.v2.jsonl"
         if not cache.exists():
             rows, offset = [], 0
@@ -179,7 +178,7 @@ def main(argv=None) -> int:
         write(r["chi2"], "e3_chi2_tests.csv")
         if len(r["monthly"]):
             write(r["monthly"], "e3_monthly.csv")
-        # aspect evidence contains review text -> local data folder only (not committed / deployed)
+        # докази аспектів містять тексти відгуків – лише в локальній теці data (не публікуються)
         r["aspect_mentions"].to_csv(ROOT / "data" / "steam_corpus" / "e3_aspect_mentions.csv.gz", index=False, compression="gzip")
         long = r["aspects_long"]
         if len(long):

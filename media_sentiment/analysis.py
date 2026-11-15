@@ -1,4 +1,3 @@
-"""Orchestration: run a model (+ optional aspect baseline) over a stored dataset and persist the results as an analysis run."""
 from __future__ import annotations
 
 from typing import Callable
@@ -18,8 +17,8 @@ log = get_logger("analysis")
 def run_analysis(store: Store, dataset_id: str, predictor: Predictor, *, profile_name: str | None = "Video games",
                  profile: dict[str, list[str]] | None = None, force: bool = False,
                  progress: Callable[[float, str], None] | None = None, batch_size: int = 2000) -> tuple[str, bool]:
-    """Returns (run_id, created). If an identical run (dataset, model, profile, threshold) exists and `force` is False,
-    the existing run is returned and NO new rows are written (prevents duplicate analysis on Streamlit reruns)."""
+    """Повертає (run_id, created). Якщо такий самий запуск (набір, модель, профіль, поріг) уже є і force=False,
+    повертається наявний без нових записів (захист від повторного аналізу під час перезапусків Streamlit)."""
     thr = float(predictor.threshold if predictor.threshold is not None else predictor.meta.get("abstain_threshold", 0.5))
     profile_label = profile_name if profile_name else "none"
     if not force:

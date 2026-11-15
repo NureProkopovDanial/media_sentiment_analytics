@@ -1,10 +1,3 @@
-"""Small manual validation sample (single annotator) and its evaluation.
-
-Purpose: (RQ5) how well does Steam's `voted_up` agree with the sentiment actually expressed in the text, and how well
-do the classifier and the aspect baseline agree with a human on a small sample. These are INDEPENDENT labels only in
-the sense that the annotator does not see the system output while labelling; with one annotator, inter-annotator
-agreement cannot be measured and the results are indicative (stated as a limitation).
-"""
 from __future__ import annotations
 
 import numpy as np
@@ -21,8 +14,7 @@ LIMITATION_UK = ("Обмеження: один анотатор (міжанот�
 
 
 def draw_sample(reviews: pd.DataFrame, n: int = 120, seed: int = 42) -> list[str]:
-    """Reproducible sample of processable reviews, balanced across the supplied label (e.g. Steam recommendation)
-    when possible, so that both recommended and not-recommended reviews are examined."""
+    """Відтворювана вибірка придатних відгуків, за можливості збалансована за міткою (рекомендацією Steam)."""
     d = reviews[reviews["status"] == "ok"] if "status" in reviews else reviews
     rng = np.random.default_rng(seed)
     labels = [x for x in d["label"].dropna().unique()] if "label" in d else []
@@ -56,7 +48,7 @@ def _binary_agreement(a: pd.Series, b: pd.Series) -> dict | None:
 
 def evaluate(ann: pd.DataFrame, reviews: pd.DataFrame, run_frame: pd.DataFrame | None = None,
              run_aspects: pd.DataFrame | None = None, aspect_names: list[str] | None = None) -> dict:
-    """ann: rows of Store.get_annotations (one annotator). reviews: dataset reviews (label = supplied label)."""
+    """ann – рядки Store.get_annotations (один анотатор); reviews – відгуки набору (label – мітка з даних)."""
     if ann.empty:
         return {"n": 0}
     a = ann.drop_duplicates("review_id", keep="last").set_index("review_id")

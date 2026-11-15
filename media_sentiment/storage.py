@@ -1,4 +1,3 @@
-"""SQLite persistence: datasets & reviews (source data) are kept separate from analysis runs & predictions (derived)."""
 from __future__ import annotations
 
 import json
@@ -47,7 +46,7 @@ MIGRATIONS: list[str] = [
         experiment_id TEXT PRIMARY KEY, created_at TEXT NOT NULL, name TEXT, config_json TEXT, results_json TEXT
     );
     """,
-    # v2 (3.1): keyword evidence for aspect mentions; manual annotation (small validation sample)
+    # v2: ключові слова-докази для аспектів, ручна розмітка
     """
     ALTER TABLE aspect_predictions ADD COLUMN matched TEXT;
     CREATE TABLE annotations (
@@ -98,7 +97,6 @@ class Store:
                 c.execute(f"PRAGMA user_version = {i + 1}")
                 log.info("applied schema migration v%d", i + 1)
 
-    # ---------------------------------------------------------------- datasets
     def find_dataset_by_fingerprint(self, fp: str) -> str | None:
         with self.conn() as c:
             r = c.execute("SELECT dataset_id FROM datasets WHERE fingerprint=?", (fp,)).fetchone()
@@ -107,8 +105,7 @@ class Store:
     def add_dataset(self, df: pd.DataFrame, *, name: str, source: str, summary: dict, product_id: str | None = None,
                     product_name: str | None = None, media_category: str = "Video games",
                     provenance: dict | None = None) -> tuple[str, bool]:
-        """Persist a prepared dataset. Returns (dataset_id, created). Re-importing identical content returns the
-        existing dataset (created=False) instead of duplicating it."""
+        """Повертає (dataset_id, created); повторний імпорт того самого вмісту повертає наявний набір (created=False)."""
         fp = summary.get("fingerprint")
         if fp:
             existing = self.find_dataset_by_fingerprint(fp)
@@ -136,7 +133,7 @@ class Store:
         return cur.rowcount if cur.rowcount is not None else 0
 
     def append_reviews(self, dataset_id: str, df: pd.DataFrame) -> int:
-        """Add reviews to an existing dataset; review_ids already present are ignored (no duplicates). Returns #new."""
+        """Додає нові відгуки (наявні review_id ігноруються); повертає кількість доданих."""
         with self.conn() as c:
             before = c.execute("SELECT COUNT(*) FROM reviews WHERE dataset_id=?", (dataset_id,)).fetchone()[0]
             self._insert_reviews(c, dataset_id, df)
@@ -172,7 +169,6 @@ class Store:
         with self.conn() as c:
             c.execute("DELETE FROM datasets WHERE dataset_id=?", (dataset_id,))
 
-    # ---------------------------------------------------------------- analysis runs
     def find_run(self, dataset_id: str, model_id: str, aspect_profile: str, threshold: float) -> str | None:
         with self.conn() as c:
             r = c.execute("SELECT run_id FROM analysis_runs WHERE dataset_id=? AND model_id=? AND aspect_profile=? AND threshold=?",
@@ -181,7 +177,7 @@ class Store:
 
     def save_run(self, *, dataset_id: str, model_meta: dict, threshold: float, aspect_profile: str, scorer: str,
                  predictions: pd.DataFrame, aspect_rows: list[tuple], params: dict | None = None) -> str:
-        """predictions: columns review_id,status,label,confidence + p_<class> columns, aligned to the dataset's reviews."""
+        """predictions: review_id, status, label, confidence і стовпці p_<class>, узгоджені з відгуками набору."""
         run_id = "run_" + uuid.uuid4().hex[:10]
         prob_cols = [c for c in predictions.columns if c.startswith("p_")]
         with self.conn() as c:
@@ -209,7 +205,6 @@ class Store:
             return pd.read_sql_query(q + " ORDER BY a.created_at DESC", c, params=args)
 
     def get_run_frame(self, run_id: str) -> pd.DataFrame:
-        """Reviews joined with this run's predictions (one row per review)."""
         with self.conn() as c:
             df = pd.read_sql_query("""SELECT r.dataset_id, r.review_id, r.text, r.label AS original_label, r.published_at,
                 r.playtime_hours, r.votes_helpful, r.language_guess, p.status, p.label AS predicted, p.confidence, p.probs_json
@@ -240,7 +235,6 @@ class Store:
         d["params"] = json.loads(d.pop("params_json") or "{}")
         return d
 
-    # ---------------------------------------------------------------- manual annotation
     def save_annotation(self, dataset_id: str, review_id: str, annotator: str, overall: str | None,
                         aspects: dict[str, str], note: str = "") -> None:
         with self.conn() as c:
@@ -256,7 +250,6 @@ class Store:
         df["aspects"] = [json.loads(x or "{}") for x in df["aspects_json"]] if len(df) else []
         return df
 
-    # ---------------------------------------------------------------- experiments, maintenance
     def save_experiment(self, name: str, config: dict, results: dict) -> str:
         eid = "exp_" + uuid.uuid4().hex[:10]
         with self.conn() as c:

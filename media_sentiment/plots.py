@@ -1,4 +1,3 @@
-"""Matplotlib figures shared by the experiment scripts (saved as PNG for the thesis) and the Streamlit app."""
 from __future__ import annotations
 
 import matplotlib

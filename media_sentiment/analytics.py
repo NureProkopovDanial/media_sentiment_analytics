@@ -1,4 +1,3 @@
-"""KPIs, temporal trends, aspect statistics, anomaly flags and the evidence-gated decision-support assessment."""
 from __future__ import annotations
 
 import math
@@ -21,19 +20,13 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 def classified(df: pd.DataFrame) -> pd.DataFrame:
-    """Rows that received a definite sentiment label (excludes Uncertain / Unsupported)."""
     return df[~df["predicted"].isin([UNCERTAIN, UNSUPPORTED])]
 
 
 def compute_kpis(df: pd.DataFrame, classes: list[str], ece: float | None = None) -> dict:
-    """KPIs for ONE run (one model, one dataset).
-
-    Denominators (stated explicitly because the thesis formulas must match the program):
-      * ``<class>_share``         = n_<class> / n_classified   (share among confidently classified reviews)
-      * ``<class>_share_of_all``  = n_<class> / n_reviews      (share among ALL reviews in the run)
-      * ``uncertain_share``, ``unsupported_share`` = n / n_reviews
-    so that  sum(<class>_share_of_all) + uncertain_share + unsupported_share == 1.
-    """
+    """Показники одного запуску. Знаменники (мають збігатися з формулами роботи):
+    <class>_share = n_<class> / n_classified; <class>_share_of_all = n_<class> / n_reviews;
+    uncertain_share, unsupported_share = n / n_reviews (сума часток від усіх відгуків = 1)."""
     n = len(df)
     cl = classified(df)
     nc = len(cl)
@@ -63,7 +56,7 @@ def compute_kpis(df: pd.DataFrame, classes: list[str], ece: float | None = None)
                                 "coverage_of_labeled": len(lab) / max(1, int(df["original_label"].isin(classes).sum()))}
     else:
         k["label_agreement"] = None
-    # supplied labels (e.g. Steam recommend flag) summarised separately from model output
+    # мітки з даних (рекомендація Steam) рахуються окремо від прогнозів моделі
     sup = df["original_label"].dropna() if "original_label" in df else pd.Series(dtype=object)
     if len(sup):
         npos = int((sup == "Positive").sum())
@@ -74,8 +67,7 @@ def compute_kpis(df: pd.DataFrame, classes: list[str], ece: float | None = None)
 
 
 def trends(df: pd.DataFrame, freq: str = "W", min_per_bucket: int = 5) -> pd.DataFrame | None:
-    """Positive/negative share and volume per period using REAL review timestamps. Returns None if timestamps are
-    missing or cover fewer than two periods (a timeline is never fabricated)."""
+    """Частки й обсяг за періодами за реальними датами відгуків; None, якщо дат немає або період лише один."""
     d = classified(df).dropna(subset=["published_at"])
     if d.empty:
         return None
@@ -104,8 +96,6 @@ def aspect_trends(df: pd.DataFrame, aspects: pd.DataFrame, aspect: str, freq: st
 
 
 def review_level_aspects(aspects: pd.DataFrame) -> pd.DataFrame:
-    """Collapse segment-level mentions to ONE verdict per (review, aspect): mean compound -> label.
-    `mixed` marks reviews with both a positive and a negative mention of the same aspect."""
     if aspects.empty:
         return pd.DataFrame(columns=["review_id", "aspect", "compound", "segments", "mixed", "label"])
     g = aspects.groupby(["review_id", "aspect"]).agg(
@@ -114,21 +104,15 @@ def review_level_aspects(aspects: pd.DataFrame) -> pd.DataFrame:
         labels=("label", lambda s: tuple(sorted(set(s))))
     ).reset_index()
     g["mixed"] = g["has_pos"] & g["has_neg"]
-    # all segments agree -> keep their label; otherwise the mean lexicon score decides
+    # усі сегменти згодні – їхня мітка; інакше вирішує середня оцінка
     g["label"] = [ls[0] if len(ls) == 1 else ("Positive" if c >= 0.05 else "Negative" if c <= -0.05 else "Neutral")
                   for ls, c in zip(g["labels"], g["compound"])]
     return g.drop(columns=["has_pos", "has_neg", "labels"])
 
 
 def aspect_stats(aspects: pd.DataFrame, n_reviews: int, min_mentions: int = 30) -> pd.DataFrame:
-    """Per-aspect statistics on the REVIEW level (a review mentioning an aspect three times counts once).
-
-      mentions          = number of reviews mentioning the aspect (n_a)
-      segment_mentions  = number of text segments that triggered the aspect
-      coverage          = n_a / n_reviews  (n_reviews = all reviews in the run, incl. Uncertain/Unsupported)
-      negative_share    = reviews whose verdict for the aspect is Negative / n_a   (Wilson 95% CI)
-      reliable          = n_a >= min_mentions
-    """
+    """Статистика аспектів на рівні відгуку (кілька згадок в одному відгуку рахуються один раз):
+    coverage = n_a / n_reviews; negative_share = негативні вердикти / n_a (ДІ Вільсона); reliable = n_a >= min_mentions."""
     cols = ["aspect", "mentions", "reviews_mentioning", "segment_mentions", "coverage", "positive_share",
             "negative_share", "neutral_share", "mixed_share", "mean_compound", "negative_ci_low", "negative_ci_high",
             "reliable"]
@@ -152,7 +136,6 @@ def aspect_stats(aspects: pd.DataFrame, n_reviews: int, min_mentions: int = 30) 
 
 def game_summary(frame: pd.DataFrame, aspects: pd.DataFrame, classes: list[str], *, name: str,
                  min_mentions: int = 30, ece: float | None = None) -> dict:
-    """Everything the game-comparison page needs for one game (one analysis run)."""
     k = compute_kpis(frame, classes, ece)
     stats = aspect_stats(aspects[aspects["review_id"].isin(frame["review_id"])] if len(aspects) else aspects,
                          len(frame), min_mentions)
@@ -160,7 +143,7 @@ def game_summary(frame: pd.DataFrame, aspects: pd.DataFrame, classes: list[str],
 
 
 def comparison_tables(summaries: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """(overview per game, game x aspect negative share, game x aspect mentions)."""
+    """Повертає (огляд ігор, частка негативу «гра × аспект», кількість згадок «гра × аспект»)."""
     rows = []
     for s in summaries:
         k = s["kpis"]
@@ -193,11 +176,9 @@ def top_aspects(stats: pd.DataFrame, kind: str, k: int = 3, reliable_only: bool 
     return s.sort_values([col, "mentions"], ascending=False).head(k)
 
 
-# ----------------------------------------------------------------------------- anomaly detection (exploratory)
 def detect_anomalies(df: pd.DataFrame, *, min_days: int = 14, z_thresh: float = 3.5, min_daily_n: int = 20) -> dict:
-    """Exploratory flags only. Volume: robust z-score (median/MAD) of daily counts. Sentiment: two-proportion z-test of a
-    day's negative share vs the rest of the period. Assumes roughly stable baseline behaviour; NOT proof of coordinated
-    activity (review bombing) - flagged days require further investigation."""
+    """Лише розвідувальні позначки: robust z-оцінка денної кількості та z-тест двох часток для негативу.
+    Не є доказом скоординованих дій (review bombing); позначені дні потребують перевірки."""
     d = df.dropna(subset=["published_at"])
     if d.empty:
         return {"enabled": False, "reason": "No review timestamps available."}
@@ -234,12 +215,11 @@ def detect_anomalies(df: pd.DataFrame, *, min_days: int = 14, z_thresh: float = 
                            "flags are exploratory and not evidence of coordinated manipulation."}
 
 
-# ----------------------------------------------------------------------------- decision support
 @dataclass
 class RiskConfig:
-    min_reviews: int = 100            # below this: insufficient evidence
-    elevated_negative: float = 0.30   # heuristic, configurable
-    watch_negative: float = 0.15      # heuristic, configurable
+    min_reviews: int = 100
+    elevated_negative: float = 0.30  # евристичні пороги, налаштовуються
+    watch_negative: float = 0.15
     min_aspect_mentions: int = 30
     max_uncertain_share: float = 0.35
 
@@ -260,7 +240,7 @@ ASPECT_ACTIONS = {
 
 @dataclass
 class Assessment:
-    level: str                         # "insufficient_evidence" | "elevated" | "watch" | "no_elevated_indicator"
+    level: str  # "insufficient_evidence" | "elevated" | "watch" | "no_elevated_indicator"
     headline: str
     basis: list[str] = field(default_factory=list)
     recommendations: list[str] = field(default_factory=list)

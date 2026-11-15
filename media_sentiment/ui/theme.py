@@ -1,4 +1,3 @@
-"""Single source of colours and CSS for the Streamlit UI (the base theme lives in .streamlit/config.toml)."""
 from __future__ import annotations
 
 PRIMARY = "#4361EE"
@@ -15,7 +14,7 @@ GREY = "#C3CAD6"
 
 SENTIMENT_COLORS = {"Positive": POS, "Negative": NEG, "Uncertain": UNC, "Neutral": NEU, "Unsupported": GREY}
 
-# Sidebar section headings are attached to the 2nd and 7th navigation entries (see i18n.PAGES order).
+# заголовки розділів меню прив'язані до 2-го і 7-го пунктів (порядок i18n.PAGES)
 CSS = f"""
 <style>
 .block-container {{ padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1240px; }}

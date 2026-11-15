@@ -32,12 +32,12 @@ def test_run_is_not_duplicated_on_rerun_and_reanalysis_does_not_copy_source(pred
     st, p = Store(), make_ds()
     dsid, _ = st.add_dataset(p.df, name="a", source="csv", summary=p.summary)
     r1, created1 = run_analysis(st, dsid, predictor)
-    r2, created2 = run_analysis(st, dsid, predictor)          # simulated Streamlit rerun
+    r2, created2 = run_analysis(st, dsid, predictor)  # імітація перезапуску Streamlit
     assert created1 and not created2 and r1 == r2
     assert len(st.list_runs(dsid)) == 1
-    r3, created3 = run_analysis(st, dsid, predictor, force=True)  # explicit reanalysis
+    r3, created3 = run_analysis(st, dsid, predictor, force=True)
     assert created3 and len(st.list_runs(dsid)) == 2
-    assert len(st.get_reviews(dsid)) == 40                       # source rows untouched
+    assert len(st.get_reviews(dsid)) == 40
     frame = st.get_run_frame(r1)
     assert len(frame) == 40 and frame["review_id"].is_unique
 
@@ -68,7 +68,7 @@ def test_backup_and_migration_version(tmp_path):
     assert st.backup().exists()
     with st.conn() as c:
         assert c.execute("PRAGMA user_version").fetchone()[0] >= 1
-    Store()  # re-init on existing db is safe
+    Store()
 
 
 def test_experiment_persistence():

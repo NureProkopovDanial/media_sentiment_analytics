@@ -1,9 +1,3 @@
-"""Media Sentiment Analytics — Streamlit web interface (Ukrainian UI).
-
-Run:  streamlit run app.py
-Main path: Завантаження відгуків → Набори даних (аналіз) → Результати → Порівняння ігор → Експорт.
-Heavy work (fetching, training, analysis) starts only from an explicit button press; results are stored in SQLite.
-"""
 from __future__ import annotations
 
 import hashlib
@@ -41,10 +35,9 @@ st.set_page_config(page_title="Media Sentiment Analytics", page_icon="📊", lay
 
 
 def _secrets_to_env() -> None:
-    """Streamlit Cloud passes configuration as secrets; expose MSA_* / STEAM_API_KEY to get_settings() via env."""
     try:
         items = dict(st.secrets)
-    except Exception:  # noqa: BLE001  no secrets file locally
+    except Exception:  # noqa: BLE001
         return
     for k, v in items.items():
         if (k.startswith("MSA_") or k == "STEAM_API_KEY") and isinstance(v, (str, int, float)):
@@ -65,7 +58,6 @@ ORDER = {"recent": "Найновіші", "updated": "Нещодавно онов
 FREQ = {"D": "День", "W": "Тиждень", "M": "Місяць"}
 
 
-# ============================================================================= cached resources
 @st.cache_resource(show_spinner=False)
 def get_store() -> Store:
     return Store()
@@ -93,7 +85,6 @@ def steam_key() -> str | None:
 
 @st.cache_data(ttl=3600, show_spinner="Отримуємо відгуки зі Steam…", max_entries=32)
 def cached_steam_fetch(appid: str, max_n: int, rtype: str, lang: str, fname: str, ds_, de_, key):
-    """Identical requests within an hour are served from cache (protects the public demo from Steam rate limits)."""
     return S.fetch_reviews(appid, max_reviews=max_n, review_type=rtype, language=lang, filter_name=fname,
                            date_start=ds_, date_end=de_, api_key=key)
 
@@ -127,7 +118,6 @@ model_labels = {m["model_id"]: model_label(m) for m in models_available}
 
 
 def goto(page_id: str) -> None:
-    """Navigate on the next run (safe to call from button callbacks and from page code)."""
     st.session_state["_goto"] = page_id
 
 
@@ -137,7 +127,6 @@ if st.session_state.get("nav") not in L.PAGES:
     st.session_state["nav"] = "home"
 
 
-# ============================================================================= sidebar
 with st.sidebar:
     st.markdown('<div class="msa-brand">Media <span>Sentiment</span> Analytics</div>'
                 '<div class="msa-brand-sub">Аналіз відгуків про відеоігри</div>', unsafe_allow_html=True)
@@ -164,7 +153,6 @@ with st.sidebar:
         st.caption("Публічна демо-версія: завантажені дані зберігаються тимчасово.")
 
 
-# ============================================================================= shared helpers
 def need_model() -> bool:
     if not active_id:
         st.info("Немає доступної моделі. Навчіть її на сторінці «Навчання моделей».")
@@ -178,7 +166,7 @@ def results_file(name: str):
 
 
 @st.cache_data(show_spinner=False)
-def read_result(name: str, mtime: float) -> pd.DataFrame:     # mtime in the key -> re-read after a new experiment run
+def read_result(name: str, mtime: float) -> pd.DataFrame:  # mtime у ключі кешу: після нового запуску експериментів дані перечитуються
     try:
         return pd.read_csv(settings.results_dir / name)
     except pd.errors.EmptyDataError:
@@ -208,7 +196,6 @@ def run_options() -> dict[str, str]:
 
 
 def save_steam(res, appid: str, name: str, lang: str, rtype: str) -> tuple[str, int]:
-    """Persist a Steam fetch (pseudonymised ids). Re-fetching the same game appends only new reviews."""
     prep = D.prepare_dataset(S.pseudonymise_ids(res.df, appid),
                              {"text": "text", "label": "label", "published_at": "published_at", "review_id": "review_id",
                               "playtime_hours": "playtime_hours", "votes_helpful": "votes_helpful"}, drop_duplicates=False)
@@ -233,7 +220,6 @@ def analyse_and_open(dsid: str) -> None:
     st.rerun()
 
 
-# ============================================================================= HOME
 def page_home():
     C.header("Media Sentiment Analytics",
              "Аналіз тональності та аспектів відгуків про відеоігри: що подобається гравцям, що вони критикують "
@@ -310,7 +296,6 @@ def _open(target: str, src: str | None = None) -> None:
     goto(target)
 
 
-# ============================================================================= IMPORT
 def page_import():
     C.header("Завантаження відгуків", "Отримайте відгуки зі Steam за посиланням на гру або завантажте власний файл CSV / JSON.")
     tab_steam, tab_file = st.tabs(["Steam", "Файл CSV / JSON"])
@@ -422,7 +407,6 @@ def page_import():
                 (st.success if created else st.info)("Набір даних збережено." if created else "Такий набір уже існує — дублікат не створено.")
 
 
-# ============================================================================= DATASETS
 def page_datasets():
     C.header("Набори даних", "Збережені відгуки та запуски аналізу. Оберіть набір і модель, щоб отримати результати.")
     ds = store.list_datasets()
@@ -516,7 +500,6 @@ def _open_run(rid: str) -> None:
     goto("results")
 
 
-# ============================================================================= RESULTS
 def page_results():
     C.header("Результати аналізу")
     opts = run_options()
@@ -733,7 +716,6 @@ def results_demo() -> None:
     st.caption("Демо показує агреговані результати експерименту E3; тексти відгуків не публікуються.")
 
 
-# ============================================================================= COMPARE
 def render_comparison(over: pd.DataFrame, long: pd.DataFrame, min_n: int) -> None:
     cfg = {"game": C.text_col("Гра"), "reviews": C.num_col("Відгуків"), "recommended_share": C.bar_col("Рекомендують у Steam"),
            "text_positive_share_of_classified": C.bar_col("Позитивні (модель)", "Серед упевнено класифікованих відгуків"),
@@ -825,7 +807,6 @@ def page_compare():
         st.download_button("Завантажити порівняння (CSV)", long.to_csv(index=False).encode("utf-8-sig"), "game_comparison.csv", "text/csv")
 
 
-# ============================================================================= SINGLE REVIEW
 def page_single():
     C.header("Перевірка відгуку", "Введіть англомовний відгук — система визначить тональність, оцінить окремі аспекти гри та пояснить рішення.")
     if not need_model():
@@ -884,7 +865,6 @@ def page_single():
                 st.caption(n_)
 
 
-# ============================================================================= EXPERIMENTS
 def zip_results() -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -1105,7 +1085,6 @@ def exp_rerun() -> None:
         st.download_button("Завантажити (CSV)", res["summary"].to_csv(index=False).encode("utf-8-sig"), "e1_inapp_summary.csv", "text/csv")
 
 
-# ============================================================================= MODELS (benchmarking)
 def page_models():
     C.header("Навчання моделей", "Навчіть і порівняйте класифікатори на власному розміченому наборі даних.")
     ds = store.list_datasets()
@@ -1186,7 +1165,6 @@ def page_models():
             st.success("Модель створено — її можна обрати в боковій панелі.")
 
 
-# ============================================================================= ANNOTATION
 def page_annotation():
     C.header("Ручна розмітка", "Невелика вибірка для незалежної перевірки: чи збігається рекомендація Steam і прогноз моделі з тональністю тексту.")
     st.caption(N.LIMITATION_UK)
@@ -1260,14 +1238,13 @@ def page_annotation():
                            f"annotations_{dsid}.csv", "text/csv")
 
 
-# ============================================================================= dispatch
 PAGE_FUNCS = {"home": page_home, "import": page_import, "datasets": page_datasets, "results": page_results, "compare": page_compare,
               "single": page_single, "experiments": page_experiments, "models": page_models, "annotation": page_annotation}
 try:
     PAGE_FUNCS.get(page, page_home)()
 except (StorageError, M.ModelLoadError, S.SteamError, D.DatasetError) as exc:
     st.error(str(exc))
-except Exception:  # noqa: BLE001  last-resort guard: no tracebacks for ordinary users; details go to the server log
+except Exception:  # noqa: BLE001  захист сторінки: трасування лише в журналі сервера
     if os.environ.get("MSA_RAISE_ERRORS"):
         raise
     log.exception("unhandled error on page %s", page)

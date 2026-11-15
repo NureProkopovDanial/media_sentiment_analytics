@@ -1,8 +1,3 @@
-"""Model training, benchmarking, persistence (registry) and inference.
-
-All classical models are scikit-learn Pipelines (TF-IDF -> classifier) fitted on the TRAIN split only. Validation is
-used for choosing the abstention threshold; the TEST split is touched exactly once, for the reported metrics.
-"""
 from __future__ import annotations
 
 import json
@@ -39,7 +34,7 @@ UNCERTAIN = "Uncertain"
 UNSUPPORTED = "Unsupported"
 
 
-def _prep(text: str) -> str:  # module-level so pipelines pickle
+def _prep(text: str) -> str:  # на рівні модуля, щоб конвеєр серіалізувався через pickle
     return clean_text(text, DEFAULT_CONFIG)
 
 
@@ -72,7 +67,6 @@ MODEL_KINDS = {
 }
 
 
-# ----------------------------------------------------------------------------- metrics
 def expected_calibration_error(y_true_bin: np.ndarray, p_pos: np.ndarray, bins: int = 10) -> float:
     edges = np.linspace(0, 1, bins + 1)
     idx = np.clip(np.digitize(p_pos, edges) - 1, 0, bins - 1)
@@ -131,8 +125,8 @@ def compute_metrics(y_true, y_pred, proba: np.ndarray, classes: list[str], seed:
 
 
 def choose_abstention_threshold(proba: np.ndarray, y_true, classes: list[str], min_coverage: float = 0.8) -> float:
-    """Per-model confidence threshold chosen on VALIDATION data: the lowest threshold in a grid at which accuracy on
-    covered items is maximal subject to >= `min_coverage` coverage. Falls back to 0.5 (no abstention) if nothing helps."""
+    """Поріг відмови за валідаційною вибіркою: найменший τ сітки з найкращою точністю на покритих прикладах
+    за покриття >= min_coverage; якщо покращення немає – 0.5 (без відмови)."""
     conf = proba.max(axis=1)
     pred = np.asarray(classes)[proba.argmax(axis=1)]
     y_true = np.asarray(y_true)
@@ -147,7 +141,6 @@ def choose_abstention_threshold(proba: np.ndarray, y_true, classes: list[str], m
     return float(best_t)
 
 
-# ----------------------------------------------------------------------------- training / registry
 def _split_xy(df: pd.DataFrame):
     return df["text"].astype(str).tolist(), df["label"].astype(str).to_numpy()
 
@@ -155,7 +148,7 @@ def _split_xy(df: pd.DataFrame):
 def train_and_evaluate(kind: str, train: pd.DataFrame, val: pd.DataFrame, test: pd.DataFrame, *,
                        dataset_info: dict, params: dict | None = None, cv_folds: int = 5,
                        seed: int | None = None, save: bool = True) -> dict:
-    """Fit on train, pick abstention threshold on val, evaluate once on test, optionally persist. Returns metadata."""
+    """Навчання на train, поріг відмови на val, одноразова оцінка на test, за потреби збереження. Повертає метадані."""
     seed = get_settings().random_state if seed is None else seed
     x_tr, y_tr = _split_xy(train)
     x_va, y_va = _split_xy(val)
@@ -225,8 +218,7 @@ def _model_roots(models_dir: Path | None) -> list[tuple[Path, str]]:
 
 
 def list_models(models_dir: Path | None = None) -> list[dict]:
-    """Models from the user's registry plus (when no directory is given) the read-only demo bundle.
-    Each metadata dict gets `_origin` = 'user' | 'demo'."""
+    """Моделі користувача та (без явної теки) демонстраційні; у метаданих _origin = 'user' | 'demo'."""
     out = []
     for root, origin in _model_roots(models_dir):
         if root.exists():
@@ -261,15 +253,14 @@ def delete_model(model_id: str, models_dir: Path | None = None) -> None:
     import shutil
     if not _SAFE_ID.match(model_id):
         raise ModelLoadError("Invalid model id.")
-    shutil.rmtree((models_dir or get_settings().models_dir) / model_id, ignore_errors=True)   # demo bundle is never deleted
+    shutil.rmtree((models_dir or get_settings().models_dir) / model_id, ignore_errors=True)  # демонстраційні моделі не видаляються
 
 
-# ----------------------------------------------------------------------------- inference
 @dataclass
 class Predictor:
     pipe: Pipeline
     meta: dict
-    threshold: float | None = None   # override of the stored per-model threshold
+    threshold: float | None = None  # замість порогу, збереженого з моделлю
 
     @property
     def name(self) -> str:
@@ -288,11 +279,8 @@ class Predictor:
         return self.meta.get("dataset", {}).get("kind") == "synthetic_fixture"
 
     def predict(self, texts: list[str]) -> pd.DataFrame:
-        """Return one row per input: status, label, confidence, per-class probabilities.
-
-        label is one of the model's classes, `Uncertain` (confidence below threshold) or `Unsupported`
-        (input cannot be processed). A binary model never emits `Neutral`.
-        """
+        """Рядок на кожен текст: status, label, confidence, ймовірності класів. label – клас моделі, Uncertain
+        (впевненість нижча за поріг) або Unsupported (текст неможливо обробити); бінарна модель не видає Neutral."""
         thr = self.threshold if self.threshold is not None else self.meta.get("abstain_threshold", 0.5)
         n = len(texts)
         status = [assess_text(t) for t in texts]

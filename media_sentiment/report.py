@@ -1,4 +1,3 @@
-"""PDF / CSV / JSON export. The PDF is multi-page, Unicode-capable (DejaVu Sans bundled with matplotlib) and carries metadata."""
 from __future__ import annotations
 
 import json
@@ -38,7 +37,7 @@ def _font() -> tuple[str, str]:
         pdfmetrics.registerFont(TTFont("DejaVu-Bold", str(base / "DejaVuSans-Bold.ttf")))
         pdfmetrics.registerFontFamily("DejaVu", normal="DejaVu", bold="DejaVu-Bold")
         return "DejaVu", "DejaVu-Bold"
-    except Exception:  # noqa: BLE001  font files missing -> fall back to built-in Helvetica (no Cyrillic)
+    except Exception:  # noqa: BLE001  без файлів шрифту – Helvetica без кирилиці
         return "Helvetica", "Helvetica-Bold"
 
 

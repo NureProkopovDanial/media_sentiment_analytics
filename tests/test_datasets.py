@@ -10,7 +10,7 @@ def test_read_table_encodings_and_limits(monkeypatch):
     with pytest.raises(D.DatasetError):
         D.read_table(b"x", "x.exe")
     with pytest.raises(D.DatasetError):
-        D.read_table(b"review\n", "x.csv")           # empty
+        D.read_table(b"review\n", "x.csv")
     monkeypatch.setenv("MSA_MAX_ROWS", "2")
     with pytest.raises(D.DatasetError):
         D.read_table(b"review\na\nb\nc\n", "x.csv")
@@ -36,7 +36,7 @@ def test_prepare_counts_missing_duplicates_invalid():
     p = D.prepare_dataset(raw, D.suggest_mapping(raw))
     s = p.summary
     assert s["missing_reviews"] == 2 and s["duplicate_reviews"] == 1 and s["invalid_labels"] == 1
-    assert s["rows_kept"] == 4 and s["unprocessable_rows"] == 1          # '???'
+    assert s["rows_kept"] == 4 and s["unprocessable_rows"] == 1
     assert any("нерозпізнані" in w for w in p.warnings)
 
 

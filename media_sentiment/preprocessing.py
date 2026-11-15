@@ -1,4 +1,3 @@
-"""Unicode-aware, configurable text preprocessing and input validation."""
 from __future__ import annotations
 
 import html
@@ -20,7 +19,6 @@ NEGATORS = {"not", "no", "never", "n't", "cannot", "without", "hardly", "neither
 COMMON_EN = {"the", "and", "is", "it", "to", "of", "a", "i", "this", "that", "in", "for", "was", "but", "with",
              "game", "are", "you", "have", "not", "on", "be", "so", "as", "my", "very", "good", "bad", "play"}
 
-# status codes used across the app
 OK = "ok"
 EMPTY = "empty"
 NO_LETTERS = "no_letters"
@@ -69,7 +67,6 @@ def has_letters(text: object) -> bool:
 
 
 def assess_text(text: object, min_letters: int = 2) -> str:
-    """Cheap pre-model validity check. Returns a status code (OK if processable)."""
     if not isinstance(text, str) or not text.strip():
         return EMPTY
     letters = LETTER_RE.findall(strip_markup(text))
@@ -81,12 +78,8 @@ def assess_text(text: object, min_letters: int = 2) -> str:
 
 
 def clean_text(text: object, cfg: PreprocessConfig = DEFAULT_CONFIG) -> str:
-    """Normalise a review into space-separated tokens.
-
-    Negation handling: tokens within `negation_window` words after a negator (and before
-    clause-ending punctuation) are prefixed with ``not_`` so the classifier can learn
-    "not_good" separately from "good". Stop words are NOT removed (negators/intensifiers carry sentiment).
-    """
+    """Токени через пробіл. До negation_window слів після заперечення (до кінця клаузи) отримують префікс not_;
+    стоп-слова не видаляються, бо заперечення й підсилювачі несуть тональність."""
     if not isinstance(text, str):
         return ""
     text = normalise_unicode(text)[: cfg.max_chars]
@@ -94,7 +87,7 @@ def clean_text(text: object, cfg: PreprocessConfig = DEFAULT_CONFIG) -> str:
     if cfg.lowercase:
         text = text.lower()
     text = re.sub(r"\bn['’]t\b", " not", text) if "n't" in text else text
-    # keep clause boundaries so negation does not leak across them
+    # межі клауз зберігаються, щоб заперечення не переходило через них
     text = re.sub(r"[.;:,()\[\]\n]+", " | ", text)
     tokens = []
     remaining = 0
@@ -124,7 +117,7 @@ def clean_text(text: object, cfg: PreprocessConfig = DEFAULT_CONFIG) -> str:
 
 
 def normalised_key(text: object) -> str:
-    """Aggressive normalisation used ONLY for duplicate detection."""
+    """Агресивна нормалізація лише для пошуку дублікатів."""
     if not isinstance(text, str):
         return ""
     t = normalise_unicode(strip_markup(text)).lower()
@@ -132,10 +125,7 @@ def normalised_key(text: object) -> str:
 
 
 def guess_language(text: str) -> str:
-    """Very coarse heuristic: 'en' (Latin script + English function words), 'cyrillic', 'cjk', 'other_latin', 'unknown'.
-
-    This is NOT a validated language identifier; it exists for dataset summaries and a warning in the UI.
-    """
+    """Груба евристика ('en', 'cyrillic', 'cjk', 'other_latin', 'unknown'), а не валідований визначник мови."""
     if not has_letters(text):
         return "unknown"
     letters = LETTER_RE.findall(text)

@@ -1,4 +1,3 @@
-"""Safe review filtering helpers (literal text search by default; optional validated regex)."""
 from __future__ import annotations
 
 import re
@@ -13,8 +12,7 @@ class FilterError(ValueError):
 
 
 def search_text(df: pd.DataFrame, query: str, column: str = "text", *, regex: bool = False, case: bool = False) -> pd.DataFrame:
-    """Literal substring match by default, so characters like ( [ * + ? never raise or change meaning.
-    With regex=True the pattern is validated first and an invalid/oversized pattern raises FilterError."""
+    """За замовчуванням буквальний пошук; з regex=True шаблон спершу перевіряється (помилка – FilterError)."""
     q = (query or "").strip()
     if not q:
         return df
@@ -36,8 +34,7 @@ def paginate(df: pd.DataFrame, page: int, page_size: int) -> tuple[pd.DataFrame,
 
 def filter_run_frame(frame: pd.DataFrame, *, sentiments: list[str] | None = None, date_range: tuple | None = None,
                      review_ids: set[str] | None = None, min_conf: float | None = None) -> pd.DataFrame:
-    """Filter ONE run's frame. `date_range` uses real publication timestamps; rows without a timestamp are excluded
-    only when a date filter is applied."""
+    """Рядки без дати вилучаються лише тоді, коли задано фільтр за датою."""
     out = frame
     if sentiments:
         out = out[out["predicted"].isin(sentiments)]

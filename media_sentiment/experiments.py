@@ -1,16 +1,3 @@
-"""Reproducible research experiments for the thesis (run by scripts/run_experiments.py, displayed on the Experiments page).
-
-E1  Recommendation prediction from review text on a multi-game Steam corpus: 4 classical models + majority baseline,
-    (a) stratified random split (several seeds) vs (b) leave-one-game-out (LOGO) grouped evaluation.
-    NOTE: the target is Steam's `voted_up` RECOMMENDATION flag, not an independent text-sentiment annotation.
-E2  Aspect DETECTION on the public ilos-vigil/steam-review-aspect-dataset (CC BY 4.0): dictionary v1 vs dictionary v2
-    vs a trained TF-IDF + logistic-regression one-vs-rest baseline. The benchmark labels aspect PRESENCE only
-    (no per-aspect sentiment), so only detection is evaluated.
-E3  Comparative aspect analytics of several games on the natural (most-recent) sample, with Wilson intervals,
-    reliability flags and chi-square tests of between-game differences.
-
-Everything here is deterministic given the seeds; results carry the metadata needed to reproduce them.
-"""
 from __future__ import annotations
 
 import json
@@ -59,23 +46,18 @@ def environment() -> dict:
     return vers
 
 
-# ============================================================================= corpus preparation
 @dataclass
 class PreparedCorpus:
     df: pd.DataFrame
-    exclusions: pd.DataFrame          # per game: raw, and the number removed at each step
-    stats: pd.DataFrame               # per game: kept, class balance, length statistics
+    exclusions: pd.DataFrame
+    stats: pd.DataFrame
 
 
 def prepare_corpus(raw: pd.DataFrame, *, min_words: int = MIN_WORDS, require_english: bool = True) -> PreparedCorpus:
-    """Clean a raw multi-game Steam corpus (columns: app_id, game, text, label, ...).
-
-    Steps, in order, each counted per game: empty text -> unprocessable (no letters) -> too short (< min_words words)
-    -> not English by heuristic (only if require_english) -> exact duplicate after normalisation (first kept,
-    across the WHOLE corpus so the same copy-paste review cannot sit in two games) -> missing label.
-    """
+    """Кроки по порядку з підрахунком для кожної гри: порожній текст -> без літер -> коротший за min_words ->
+    не англомовний (якщо require_english) -> точний дублікат у всьому корпусі (лишається перший) -> без мітки."""
     df = raw.copy()
-    # truncate first, so duplicate detection sees exactly the text the models will see
+    # спершу обрізаємо, щоб дублікати шукалися в тому самому тексті, який бачать моделі
     df["text"] = df["text"].astype("string").fillna("").str.slice(0, MAX_CHARS)
     steps: list[tuple[str, pd.Series]] = []
     plain = df["text"].map(lambda t: strip_markup(str(t)).strip())
@@ -138,7 +120,6 @@ def corpus_stats(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-# ============================================================================= E1 helpers
 MODELS_E1 = ["logreg", "nb", "rf", "svm_cal"]
 CLASSES = ["Negative", "Positive"]
 
@@ -202,7 +183,7 @@ def _flat(kind: str, m: dict, **extra) -> dict:
 
 
 def stratified_split(df: pd.DataFrame, seed: int, val: float = 0.15, test: float = 0.15):
-    strat = df["game"].astype(str) + "|" + df["label"].astype(str)      # keep every game's class mix in each part
+    strat = df["game"].astype(str) + "|" + df["label"].astype(str)  # у кожній частині зберігається співвідношення класів кожної гри
     if strat.value_counts().min() < 3:
         strat = df["label"]
     rest, te = train_test_split(df, test_size=test, random_state=seed, stratify=strat)
@@ -222,7 +203,6 @@ def split_integrity(train: pd.DataFrame, test: pd.DataFrame, group_col: str = "g
 
 def run_e1(df: pd.DataFrame, *, seeds: tuple[int, ...] = (42, 43, 44), kinds: list[str] | None = None,
            progress: Progress = _noop, keep_models_seed: int | None = 42) -> dict:
-    """Returns a dict of DataFrames + metadata (see module docstring)."""
     kinds = list(kinds or MODELS_E1)
     all_kinds = ["majority"] + kinds
     games = sorted(df["game"].unique())
@@ -301,10 +281,9 @@ def _summarise(rand: pd.DataFrame, logo: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-# ============================================================================= E2: aspect detection benchmark
 BENCH_LABELS = ["Recommended", "Story", "Gameplay", "Visual", "Audio", "Technical", "Price", "Suggestion"]
 BENCH_ASPECTS = ["Story", "Gameplay", "Visual", "Audio", "Technical", "Price"]
-# our aspect -> benchmark aspect (Multiplayer and Content have no counterpart; Recommended/Suggestion are not aspects)
+# аспект системи -> аспект еталона; Multiplayer і Content відповідників не мають
 ASPECT_MAP = {"Story & Narrative": "Story", "Gameplay & Mechanics": "Gameplay", "Controls & UI": "Gameplay",
               "Graphics & Visuals": "Visual", "Audio & Soundtrack": "Audio", "Technical Performance": "Technical",
               "Bugs & Stability": "Technical", "Price & Monetization": "Price"}
@@ -382,7 +361,6 @@ def multilabel_scores(gold: pd.DataFrame, pred: pd.DataFrame, method: str, seed:
 
 
 def keyword_error_table(gold: pd.DataFrame, pred: pd.DataFrame, hits: list[dict], method: str) -> pd.DataFrame:
-    """Which keywords produced false positives (and how often they were right) - for the error analysis."""
     rows: dict[tuple, dict] = {}
     for i, h in enumerate(hits):
         for a, kws in h.items():
@@ -425,7 +403,7 @@ def run_e2(train: pd.DataFrame, test: pd.DataFrame, seed: int = 42, progress: Pr
     out_per.append(per)
     out_sum.append(summ | {"evaluated_on": f"test ({len(test)})"})
     examples.append(error_examples(test.reset_index(drop=True), pred, None, tname))
-    # supplementary: dictionaries are untrained, so they can also be scored on all 1100 reviews
+    # додатково: словники не навчаються, тому їх оцінено й на всіх 1100 відгуках
     both = pd.concat([train, test], ignore_index=True)
     for name, prof in (("Dictionary v1 (v3.0)", GAME_ASPECTS_V1), ("Dictionary v2 (v3.1)", GAME_ASPECTS)):
         p2, _ = dictionary_predict(both["text"].tolist(), prof)
@@ -443,7 +421,6 @@ def run_e2(train: pd.DataFrame, test: pd.DataFrame, seed: int = 42, progress: Pr
                                    "evaluated. The trained baseline sees only the 900 train reviews. Primary scores: 200 test reviews."}}
 
 
-# ============================================================================= E3: game comparison
 def review_aspects_frame(df: pd.DataFrame, profile: dict | None = None) -> pd.DataFrame:
     prof = profile or GAME_ASPECTS
     sc = get_scorer()
@@ -455,8 +432,7 @@ def review_aspects_frame(df: pd.DataFrame, profile: dict | None = None) -> pd.Da
 
 
 def chi2_between_games(aspect_long: pd.DataFrame, min_mentions: int = 30) -> pd.DataFrame:
-    """Per aspect: chi-square test of independence (game x {negative, not negative}) over reliable games, Cramer's V,
-    Holm-adjusted p-values across aspects."""
+    """Для кожного аспекту: χ² незалежності «гра × {негатив, не негатив}» за надійними іграми, V Крамера, поправка Холма."""
     from scipy.stats import chi2_contingency
     rows = []
     for a, d in aspect_long.groupby("aspect"):
@@ -486,8 +462,7 @@ def chi2_between_games(aspect_long: pd.DataFrame, min_mentions: int = 30) -> pd.
 
 
 def run_e3(df: pd.DataFrame, *, seed: int = 42, min_mentions: int = 30, progress: Progress = _noop) -> dict:
-    """df = prepared corpus (all samples). Statistics use only `sample_natural` rows; the text classifier for game g
-    is a logistic regression trained WITHOUT game g (leave-one-game-out), so no game is scored by a model that saw it."""
+    """Статистика лише за природною вибіркою; класифікатор для гри g навчено без гри g (leave-one-game-out)."""
     nat = df[df["sample_natural"].astype(bool)].copy()
     games = sorted(nat["game"].unique())
     over_rows, long_rows, monthly = [], [], []

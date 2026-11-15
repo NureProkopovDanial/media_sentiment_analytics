@@ -1,5 +1,4 @@
-"""Code-path tests for the experiment pipeline. They use the SYNTHETIC fixture only: the numbers they produce are
-meaningless as research results; the tests check bookkeeping (splits, exclusions, denominators, outputs)."""
+# Синтетичні дані: числа тут не є результатами дослідження, перевіряється лише логіка (поділи, виключення, знаменники).
 import json
 import sys
 from pathlib import Path
@@ -65,7 +64,7 @@ def test_e1_logo_never_shares_games_and_random_has_no_leakage(e1):
 def test_e1_tables_have_baseline_and_both_schemes(e1):
     s = e1["summary"]
     assert set(s["split"]) == {"random", "logo"} and "Majority baseline" in set(s["model"])
-    assert (e1["random"].groupby("model").size() == 2).all()                # 2 seeds
+    assert (e1["random"].groupby("model").size() == 2).all()
     assert e1["logo"]["held_out_game"].nunique() == 3
     assert {"random", "logo", "drop_random_minus_logo"} <= set(e1["paired"].columns)
     base = s[(s["model"] == "Majority baseline") & (s["split"] == "random")]["balanced_accuracy_mean"].iloc[0]
@@ -101,7 +100,7 @@ def test_e2_dictionary_scores_and_v1_false_positive_visible():
     assert v2["macro_f1"] == 1.0
     kw = r["keywords"]
     v1fp = kw[(kw["method"] == "Dictionary v1 (v3.0)") & (kw["fp_reviews"] > 0)]
-    assert {"looking", "model"} & set(v1fp["keyword"])           # v1 'look*' / 'mod*' errors are attributed
+    assert {"looking", "model"} & set(v1fp["keyword"])
     assert set(r["per_aspect"]["aspect"]) == set(X.BENCH_ASPECTS)
     assert r["config"]["source"]["license"] == "CC BY 4.0"
 
@@ -186,7 +185,7 @@ def test_benchmark_cache_survives_unicode_line_separators(monkeypatch, tmp_path)
             return Resp()
     monkeypatch.setattr(R.time, "sleep", lambda s: None)
     tr, _ = R.download_benchmark(Sess())
-    tr2, _ = R.download_benchmark(Sess())          # second call reads the cache
+    tr2, _ = R.download_benchmark(Sess())
     assert len(tr) == len(tr2) == 5 and " " in tr2["text"].iloc[0]
 
 

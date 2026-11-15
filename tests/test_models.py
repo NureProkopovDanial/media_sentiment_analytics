@@ -27,8 +27,8 @@ def test_vectorizer_fit_on_train_only(splits):
     tr, va, te, _ = splits
     pipe = M.build_pipeline("logreg").fit(tr["text"].tolist(), tr["label"].to_numpy())
     vocab = set(pipe.named_steps["tfidf"].vocabulary_)
-    assert vocab  # fitted
-    # a word only present in test must not be in the vocabulary
+    assert vocab
+    # слово, яке є лише в тесті, не повинно потрапити до словника
     assert "zzzunseen" not in vocab
 
 

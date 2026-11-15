@@ -1,9 +1,4 @@
-"""Sentiment scorer for aspect-level analysis.
-
-Uses `vaderSentiment` when installed. Otherwise falls back to a small built-in, rule-based lexicon scorer
-(negation, intensifiers, game/media vocabulary). The fallback is a transparent heuristic with NO validated accuracy.
-`scorer.name` always states which engine produced the scores.
-"""
+# Без vaderSentiment працює вбудований евристичний словник без валідованої точності; рушій вказано в scorer.name.
 from __future__ import annotations
 
 import math
@@ -76,8 +71,8 @@ class LexiconScorer:
         return total / math.sqrt(total * total + 15) if total else 0.0
 
 
-# Game-domain terms added to VADER's lexicon ONLY where VADER has no entry of its own (VADER values are never
-# overridden). Values are on VADER's -4..+4 valence scale and were chosen by hand; they are a documented heuristic.
+# Ігрові терміни додано до словника VADER лише там, де VADER не має власної оцінки (його значення не змінюються);
+# валентності за шкалою VADER від -4 до +4 обрано вручну – це задокументована евристика.
 GAME_DOMAIN_TERMS = {
     "crash": -2.0, "crashes": -2.5, "crashed": -2.5, "crashing": -2.5, "buggy": -2.5, "bugged": -2.0,
     "bugs": -1.5, "bug": -1.0, "glitchy": -2.0, "glitches": -1.5, "glitch": -1.0, "laggy": -2.0, "lag": -1.5,
@@ -100,7 +95,7 @@ class VaderScorer:
         try:
             from importlib.metadata import version
             ver = version("vaderSentiment")
-        except Exception:  # noqa: BLE001  metadata missing in unusual installs
+        except Exception:  # noqa: BLE001
             ver = "?"
         self.name = f"VADER {ver} + {len(added)} ігрових термінів"
 
@@ -124,7 +119,6 @@ def get_scorer(force_builtin: bool = False) -> Scorer:
 
 
 def scorer_status() -> dict:
-    """What engine is actually used - shown in the UI and stored with every analysis run."""
     s = get_scorer()
     return {"name": s.name, "is_vader": isinstance(s, VaderScorer),
             "note": ("Використовується бібліотека vaderSentiment." if isinstance(s, VaderScorer) else

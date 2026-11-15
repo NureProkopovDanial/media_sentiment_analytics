@@ -1,5 +1,3 @@
-"""Smoke-runs app.py page code with a fake Streamlit (see fake_streamlit.py). This checks that page code executes end-to-end
-against real storage/models; it is NOT a substitute for launching the real app."""
 import importlib
 import io
 import runpy
@@ -22,7 +20,7 @@ def run_app(monkeypatch, page, clicks=(), uploads=None, texts=None, session=None
     if session:
         fake.session_state.update(session)
     monkeypatch.setitem(sys.modules, "streamlit", fake)
-    import media_sentiment.ui.components as ui_components   # rebind UI components to this run's fake Streamlit
+    import media_sentiment.ui.components as ui_components  # прив'язуємо UI-компоненти до фейкового Streamlit цього запуску
     importlib.reload(ui_components)
     runpy.run_path(str(APP), run_name="__main__")
     return fake
