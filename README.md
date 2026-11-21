@@ -11,11 +11,6 @@
 - Порівняння ігор, інтерактивні графіки та експорт звітів у PDF, CSV і JSON.
 - Відтворювані експерименти з порівняння методів.
 
-## Запуск
-Застосунок відкриється за адресою http://localhost:8501.
-
-Відтворення експериментів: `python scripts/run_all.py` (у Windows – `run_all.bat`). Результати зберігаються в `results/` і `docs/RESULTS.md`, методика описана в `docs/THESIS_MATERIALS.md`.
-
 Дані: відгуки Steam отримуються через офіційний Steam Web API; еталон аспектів – [ilos-vigil/steam-review-aspect-dataset](https://huggingface.co/datasets/ilos-vigil/steam-review-aspect-dataset) (CC BY 4.0).
 =======
 v 3.1
