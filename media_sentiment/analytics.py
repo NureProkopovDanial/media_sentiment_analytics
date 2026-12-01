@@ -279,7 +279,14 @@ def assess(kpis: dict, stats: pd.DataFrame, cfg: RiskConfig | None = None) -> As
     if unreliable:
         warns.append(f"Аспекти з менш ніж {cfg.min_aspect_mentions} згадками не ранжуються: {', '.join(ASPECT_UK.get(a, a) for a in unreliable)}.")
     if not recs:
-        recs.append("Жоден аспект не має достатньо даних для конкретної рекомендації; продовжуйте моніторинг.")
+        reliable = stats[stats["reliable"]]["aspect"].tolist() if len(stats) else []
+        if reliable:
+            names = ", ".join(f"«{ASPECT_UK.get(a, a)}»" for a in reliable)
+            recs.append(f"Надійно оцінені аспекти ({names}) не мають частки негативу 30 % і більше; "
+                        "конкретних дій не потрібно, продовжуйте моніторинг.")
+        else:
+            recs.append(f"Жоден аспект не має достатньо згадок (щонайменше {cfg.min_aspect_mentions}) для конкретної рекомендації; "
+                        "продовжуйте моніторинг.")
     warns.append("Це індикатор тональності за автоматичною класифікацією тексту, а не оцінка бізнес-ризику. "
                  "Рекомендація Steam і прогнози моделі — лише наближення до тональності.")
     return Assessment(level, head, basis, recs, warns)

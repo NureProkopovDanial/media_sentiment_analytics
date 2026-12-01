@@ -92,6 +92,10 @@ def normalise_label(value: object) -> str | None:
 
 
 def _to_datetime(series: pd.Series) -> pd.Series:
+    # Колонка вже має тип дати (наприклад, відгуки зі Steam API): перетворювати її на числа не можна —
+    # to_numeric дає наносекунди, які далі хибно трактувалися як мілісекунди, і всі дати ставали NaT.
+    if pd.api.types.is_datetime64_any_dtype(series):
+        return pd.to_datetime(series, utc=True, errors="coerce")
     num = pd.to_numeric(series, errors="coerce")
     if num.notna().mean() > 0.8:
         unit = "ms" if num.dropna().median() > 1e11 else "s"
