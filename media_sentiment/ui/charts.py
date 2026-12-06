@@ -104,7 +104,7 @@ def heatmap(long: pd.DataFrame, value: str, title: str, min_n: int, scheme: str 
     d["txt"] = [f"{v:.0%}" if ok and pd.notna(v) else "–" for v, ok in zip(d[value], d["ok"])]
     base = {"x": {"field": "aspect_uk", "type": "nominal", "title": None, "axis": {"labelAngle": -35, "labelLimit": 160}},
             "y": {"field": "game", "type": "nominal", "title": None, "axis": {"labelOverlap": False}}}
-    return _spec(d, height=40 + 36 * d["game"].nunique(), title={"text": title, "fontSize": 13, "anchor": "start", "color": MUTED},
+    return _spec(d, height=150 + 36 * d["game"].nunique(), title={"text": title, "fontSize": 13, "anchor": "start", "color": MUTED},
                  layer=[{"mark": {"type": "rect", "cornerRadius": 3, "stroke": "white", "strokeWidth": 2},
                          "encoding": {**base,
                                       "color": {"condition": {"test": "datum.v === null", "value": "#F1F3F7"},
@@ -133,7 +133,7 @@ def recommend_vs_text(over: pd.DataFrame) -> dict:
     enc_y = {"field": "game", "type": "nominal", "sort": order, "title": None, "axis": {"labelOverlap": False}}
     col = {"field": "what", "type": "nominal", "title": None,
            "scale": {"domain": ["Рекомендації Steam", "Класифікатор тексту: позитивні"], "range": [POS, PRIMARY]}}
-    return _spec(d, height=50 + 44 * len(order),
+    return _spec(d, height=110 + 44 * len(order),
                  layer=[{"mark": {"type": "rule", "strokeWidth": 2, "opacity": 0.6},
                          "encoding": {"y": enc_y, "yOffset": {"field": "what"}, "x": {"field": "lo", "type": "quantitative"},
                                       "x2": {"field": "hi"}, "color": col}},

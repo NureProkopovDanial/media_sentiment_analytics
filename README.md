@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Media Sentiment Analytics
 
 Вебзастосунок для аналізу тональності відгуків користувачів про медіапродукти, насамперед відеоігри Steam. Він визначає загальне ставлення до гри й до окремих її аспектів і подає результати з довірчими інтервалами для підтримки прийняття рішень.
@@ -11,8 +10,15 @@
 - Порівняння ігор, інтерактивні графіки та експорт звітів у PDF, CSV і JSON.
 - Відтворювані експерименти з порівняння методів.
 
-Дані: відгуки Steam отримуються через офіційний Steam Web API; еталон аспектів – [ilos-vigil/steam-review-aspect-dataset](https://huggingface.co/datasets/ilos-vigil/steam-review-aspect-dataset) (CC BY 4.0).
-=======
-v 3.1
+## Запуск
 
->>>>>>> de158a51f1fdf0f87239d70eed3acc0d6de7ad03
+```bash
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
+
+Застосунок відкриється за адресою http://localhost:8501.
+
+Відтворення експериментів: `python scripts/run_all.py` (у Windows – `run_all.bat`). Результати зберігаються в `results/` і `docs/RESULTS.md`, методика описана в `docs/THESIS_MATERIALS.md`.
+
+Дані: відгуки Steam отримуються через офіційний Steam Web API; еталон аспектів – [ilos-vigil/steam-review-aspect-dataset](https://huggingface.co/datasets/ilos-vigil/steam-review-aspect-dataset) (CC BY 4.0).
