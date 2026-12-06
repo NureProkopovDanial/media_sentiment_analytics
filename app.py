@@ -133,10 +133,21 @@ with st.sidebar:
     page = st.radio("Navigate", list(L.PAGES), format_func=L.PAGES.get, key="nav", label_visibility="collapsed")
     st.divider()
     if models_available:
-        ids = list(model_labels)
-        default = next((i for i, m in enumerate(models_available) if m.get("_origin") == "demo" and m["kind"] == "svm_cal"), 0)
-        active_id = st.selectbox("Модель класифікації", ids, index=default, format_func=model_labels.get,
-                                 help="Використовується для перевірки відгуку та нових запусків аналізу.")
+        _kind_order = {"svm_cal": 0, "logreg": 1, "nb": 2, "rf": 3}
+        research = sorted([m for m in models_available if m.get("_origin") == "demo"], key=lambda m: _kind_order.get(m["kind"], 9))
+        own = [m for m in models_available if m.get("_origin") != "demo"]
+        own = sorted(own, key=lambda m: (m["dataset"].get("kind") == "synthetic_fixture", ""))  # синтетична модель — в кінці
+        show_own = bool(st.session_state.get("show_own_models")) or not research
+        shown = research + (own if show_own else [])
+        shown_labels = {m["model_id"]: model_labels[m["model_id"]] for m in shown}
+        ids = list(shown_labels)
+        default = next((i for i, m in enumerate(shown) if m.get("_origin") == "demo" and m["kind"] == "svm_cal"), 0)
+        active_id = st.selectbox("Модель класифікації", ids, index=default, format_func=shown_labels.get,
+                                 help="За замовчуванням — моделі дослідження, навчені на корпусі 8 ігор Steam. "
+                                      "Використовується для перевірки відгуку та нових запусків аналізу.")
+        if own and research:
+            st.checkbox(f"Показати власні моделі ({len(own)})", key="show_own_models",
+                        help="Моделі, навчені на сторінці «Навчання моделей».")
         active_meta = next(m for m in models_available if m["model_id"] == active_id)
         if active_meta["dataset"].get("kind") == "synthetic_fixture":
             st.warning("Модель навчено на синтетичних даних — лише для демонстрації інтерфейсу.")
@@ -145,7 +156,7 @@ with st.sidebar:
                                          help="Прогнози з упевненістю нижче порогу позначаються як «Невизначено».")
             thr_override = st.slider("Поріг", 0.50, 0.99, float(active_meta.get("abstain_threshold", 0.5)), 0.01) if use_custom_thr else None
     else:
-        active_id, active_meta, thr_override = None, None, None
+        active_id, active_meta, thr_override, shown_labels = None, None, None, {}
         st.info("Ще немає навченої моделі — створіть її на сторінці «Навчання моделей».")
     sc = scorer_status()
     st.caption(f"Тональність аспектів: {L.scorer(sc['name'])}")
@@ -442,7 +453,7 @@ def page_datasets():
     st.subheader("Запустити аналіз")
     if need_model():
         c = st.columns([3, 2, 2])
-        mid = c[0].selectbox("Модель", list(model_labels), index=list(model_labels).index(active_id), format_func=model_labels.get, key="run_model")
+        mid = c[0].selectbox("Модель", list(shown_labels), index=list(shown_labels).index(active_id), format_func=shown_labels.get, key="run_model")
         prof_name = c[1].selectbox("Аспекти", ["(none)"] + list(PROFILES), format_func=lambda x: "Без аспектів" if x == "(none)" else L.PROFILES.get(x, x),
                                    index=1 if info["media_category"] in ("Video games", None) else 2)
         force = c[2].checkbox("Повторити, навіть якщо вже є", help="Створити новий запуск з тими самими параметрами.")
@@ -592,19 +603,21 @@ def page_results():
     elif sec == "asp":
         aspects_tab(f, asp)
     elif sec == "rev":
-        q1, q3, q4, q5 = st.columns([3, 1.4, 0.8, 0.8])
+        q1, q3, q2, q4, q5 = st.columns([2.6, 1.3, 1.2, 0.7, 0.8])
         query = q1.text_input("Пошук у тексті")
         use_rx = q1.checkbox("Регулярний вираз (наприклад, crash|bug)")
         sort_by = q3.selectbox("Сортування", ["published_at", "confidence", "votes_helpful", "playtime_hours"],
                                format_func={"published_at": "За датою", "confidence": "За впевненістю", "votes_helpful": "За корисністю",
                                             "playtime_hours": "За ігровим часом"}.get)
+        desc = q2.selectbox("Порядок", [True, False], format_func={True: "За спаданням", False: "За зростанням"}.get,
+                         help="За спаданням: спершу більші значення (для дати — найновіші)")
         page_size = q4.selectbox("Рядків", [10, 25, 50, 100], index=1)
         try:
             sf = search_text(f, query, regex=use_rx)
         except FilterError as exc:
             st.error(str(exc))
             sf = f
-        sf = sf.sort_values(sort_by, ascending=False, na_position="last")
+        sf = sf.sort_values(sort_by, ascending=not desc, na_position="last", kind="mergesort")
         pg = q5.number_input("Сторінка", 1, paginate(sf, 1, page_size)[1], 1)
         view, pages = paginate(sf, int(pg), page_size)
         st.caption(f"Знайдено {L.reviews(len(sf))} · сторінка {int(pg)} з {pages}")
@@ -1149,7 +1162,7 @@ def page_models():
                 eid = store.save_experiment(f"{info['name']} seed={seed}", {"dataset": dinfo, "kinds": kinds, "seed": int(seed), "test_size": test_size},
                                             {m["model_id"]: m["metrics"] for m in results})
                 st.session_state["bench"] = {"results": results, "split": rep, "eid": eid}
-                st.success("Моделі навчено й збережено. Їх можна обрати в боковій панелі.")
+                st.success("Моделі навчено й збережено. Щоб обрати їх, увімкніть «Показати власні моделі» в боковій панелі.")
     b = st.session_state.get("bench")
     if b:
         rep = b["split"]
@@ -1184,6 +1197,15 @@ def page_models():
                     {"Accuracy": C.num_col("Accuracy", "%.3f"), "Macro-F1": C.num_col("Macro-F1", "%.3f")})
             st.caption("Показники кожної збереженої моделі — один запуск на її тестовій вибірці. Порівняння моделей для вибору методу — "
                        "у «Експерименти» → «E1 · Моделі» (середнє за кількома запусками та перевірка на нових іграх).")
+            own_ms = [m for m in ms if m.get("_origin") != "demo"]
+            if own_ms:
+                d1_, d2_ = st.columns([3, 1], vertical_alignment="bottom")
+                del_id = d1_.selectbox("Видалити власну модель", [m["model_id"] for m in own_ms], format_func=lambda i: model_labels.get(i, i),
+                                       key="del_model")
+                if d2_.button("Видалити модель", key="del_model_btn"):
+                    M.delete_model(del_id)
+                    st.cache_resource.clear()
+                    st.rerun()
         st.caption(f"Збережено експериментів: {len(store.list_experiments())}")
     with st.expander("Демонстраційна модель на синтетичних даних"):
         st.caption("Лише для перевірки інтерфейсу: синтетичні тексти тривіально розділяються, метрики нічого не кажуть про реальну якість.")

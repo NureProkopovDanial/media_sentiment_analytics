@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from html import escape
 
+import pandas as pd
+
 import streamlit as st
 
 from . import theme
@@ -45,20 +47,12 @@ def chart(spec: dict) -> None:
 
 
 class _DecimalCol(dict):
-    """Числова колонка з дробовою частиною: перед показом значення форматуються з комою (0,842), як у решті інтерфейсу;
-    printf-формат Streamlit завжди показує крапку."""
+    """Числова колонка з дробовою частиною. Значення лишаються числами (сортування в таблиці працює правильно), округлюються
+    до потрібної кількості знаків і показуються в локальному форматі браузера (0,842), а не printf-форматом з крапкою."""
 
-    def __init__(self, label: str, fmt: str, help: str | None):
+    def __init__(self, label: str, digits: int, help: str | None):
         super().__init__()
-        self.label, self.fmt, self.help = label, fmt, help
-
-    def render(self, x) -> str | None:
-        try:
-            if x is None or x != x:
-                return None
-            return (self.fmt % float(x)).replace(".", ",")
-        except (TypeError, ValueError):
-            return str(x)
+        self.label, self.digits, self.help = label, digits, help
 
 
 def table(df, column_config: dict | None = None, height: int | None = None) -> None:
@@ -69,8 +63,8 @@ def table(df, column_config: dict | None = None, height: int | None = None) -> N
         if dec:
             df = df.copy()
             for c, v in dec.items():
-                df[c] = df[c].map(v.render)
-                column_config[c] = st.column_config.TextColumn(v.label, help=v.help)
+                df[c] = pd.to_numeric(df[c], errors="coerce").round(v.digits)
+                column_config[c] = st.column_config.NumberColumn(v.label, help=v.help, format="localized")
         column_config = {c: v for c, v in column_config.items() if not isinstance(v, _DecimalCol)}
         kw["column_config"] = column_config
     if height:
@@ -91,8 +85,9 @@ def bar_col(label: str, help: str | None = None):
 
 def num_col(label: str, fmt: str = "%d", help: str | None = None):
     import re
-    if re.fullmatch(r"%\.[1-9]f", fmt):
-        return _DecimalCol(label, fmt, help)
+    m = re.fullmatch(r"%\.([1-3])f", fmt)
+    if m:
+        return _DecimalCol(label, int(m.group(1)), help)
     return st.column_config.NumberColumn(label, help=help, format=fmt)
 
 
