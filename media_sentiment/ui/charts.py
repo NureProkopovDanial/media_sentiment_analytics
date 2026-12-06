@@ -12,7 +12,17 @@ ORANGE = "#F08C2E"
 _CONFIG = {"view": {"stroke": None}, "axis": {"labelColor": "#4B5563", "titleColor": MUTED, "titleFontWeight": 600,
                                                "labelFontSize": 12, "titleFontSize": 12, "gridColor": "#EEF0F5"},
            "legend": {"orient": "bottom", "labelLimit": 360, "labelFontSize": 12, "titleFontSize": 12, "titleColor": MUTED},
-           "font": "Source Sans Pro, Segoe UI, sans-serif"}
+           "font": "Source Sans Pro, Segoe UI, sans-serif",
+           # українська локаль Vega: десяткова кома та українські назви місяців на осях
+           "locale": {"number": {"decimal": ",", "thousands": "\u00a0", "grouping": [3], "currency": ["", "\u00a0₴"]},
+                      "time": {"dateTime": "%A, %e %B %Y р. %X", "date": "%d.%m.%Y", "time": "%H:%M:%S", "periods": ["AM", "PM"],
+                               "days": ["неділя", "понеділок", "вівторок", "середа", "четвер", "пʼятниця", "субота"],
+                               "shortDays": ["нд", "пн", "вт", "ср", "чт", "пт", "сб"],
+                               "months": ["січень", "лютий", "березень", "квітень", "травень", "червень", "липень", "серпень",
+                                          "вересень", "жовтень", "листопад", "грудень"],
+                               "shortMonths": ["січ.", "лют.", "бер.", "квіт.", "трав.", "черв.", "лип.", "серп.", "вер.", "жовт.",
+                                               "лист.", "груд."]}}}
+UK_MONTHS = ["січ.", "лют.", "бер.", "квіт.", "трав.", "черв.", "лип.", "серп.", "вер.", "жовт.", "лист.", "груд."]
 
 
 def _records(df: pd.DataFrame) -> list[dict]:
@@ -41,7 +51,7 @@ def sentiment_distribution(counts: dict[str, int]) -> dict:
     keys = [k for k in order if k in set(df["key"])] + [k for k in df["key"] if k not in order]
     colors = [{"Positive": POS, "Negative": NEG, "Uncertain": UNC, "Neutral": NEU}.get(k, GREY) for k in keys]
     labels = [df.set_index("key").loc[k, "label"] for k in keys]
-    return _spec(df, height=40 + 36 * len(df), mark={"type": "bar", "cornerRadiusEnd": 4},
+    return _spec(df, height=80 + 36 * len(df), mark={"type": "bar", "cornerRadiusEnd": 4},
                  encoding={"y": {"field": "label", "type": "nominal", "sort": labels, "title": None, "axis": {"labelOverlap": False}},
                            "x": {"field": "n", "type": "quantitative", "title": "Кількість відгуків"},
                            "color": {"field": "label", "type": "nominal", "scale": {"domain": labels, "range": colors}, "legend": None},
@@ -51,7 +61,7 @@ def sentiment_distribution(counts: dict[str, int]) -> dict:
 
 def probabilities(probs: dict[str, float]) -> dict:
     df = pd.DataFrame([{"label": L.sentiment(k), "key": k, "p": float(v)} for k, v in probs.items()])
-    return _spec(df, height=40 + 36 * len(df), mark={"type": "bar", "cornerRadiusEnd": 4},
+    return _spec(df, height=90 + 36 * len(df), mark={"type": "bar", "cornerRadiusEnd": 4},
                  encoding={"y": {"field": "label", "type": "nominal", "title": None, "axis": {"labelOverlap": False}},
                            "x": {"field": "p", "type": "quantitative", "title": "Ймовірність", "scale": {"domain": [0, 1]}, "axis": AXIS_PCT},
                            "color": {"field": "key", "type": "nominal", "legend": None,
@@ -63,9 +73,11 @@ def trend(t: pd.DataFrame) -> dict:
     """t: period, positive_share, negative_share, n (результат analytics.trends)."""
     d = t.melt(id_vars=["period", "n"], value_vars=["positive_share", "negative_share"], var_name="k", value_name="share")
     d["label"] = d["k"].map({"positive_share": "Позитивні", "negative_share": "Негативні"})
-    return _spec(d, height=230, mark={"type": "line", "point": True, "strokeWidth": 2},
-                 encoding={"x": {"field": "period", "type": "temporal", "title": None},
-                           "y": {"field": "share", "type": "quantitative", "title": "Частка класифікованих відгуків", "axis": AXIS_PCT},
+    return _spec(d, height=300, mark={"type": "line", "point": True, "strokeWidth": 2},
+                 encoding={"x": {"field": "period", "type": "temporal", "title": None,
+                                 "axis": {"format": "%d.%m", "labelAngle": 0, "tickCount": 8}},
+                           "y": {"field": "share", "type": "quantitative", "title": "Частка відгуків",
+                                 "scale": {"domain": [0, 1]}, "axis": AXIS_PCT},
                            "color": {"field": "label", "type": "nominal", "title": None,
                                      "scale": {"domain": ["Позитивні", "Негативні"], "range": [POS, NEG]}},
                            "tooltip": [{"field": "period", "type": "temporal", "title": "Період"}, {"field": "label", "title": "Клас"},
@@ -81,10 +93,10 @@ def aspect_bars(stats: pd.DataFrame) -> dict:
                var_name="k", value_name="share")
     d["label"] = d["k"].map({"positive_share": "Позитивні", "neutral_share": "Нейтральні", "negative_share": "Негативні"})
     d["rel"] = d["reliable"].map({True: "так", False: "ні (мало згадок)"})
-    return _spec(d, height=50 + 32 * len(order), mark={"type": "bar"},
+    return _spec(d, height=110 + 32 * len(order), mark={"type": "bar"},
                  encoding={"y": {"field": "aspect_uk", "type": "nominal", "sort": order, "title": None,
                                  "axis": {"labelOverlap": False, "labelLimit": 220}},
-                           "x": {"field": "share", "type": "quantitative", "stack": "normalize", "title": "Частка відгуків, що згадують аспект",
+                           "x": {"field": "share", "type": "quantitative", "stack": "normalize", "title": "Розподіл оцінок серед відгуків, що згадують аспект",
                                  "axis": AXIS_PCT},
                            "color": {"field": "label", "type": "nominal", "title": None,
                                      "scale": {"domain": ["Позитивні", "Нейтральні", "Негативні"], "range": [POS, NEU, NEG]}},
@@ -102,9 +114,10 @@ def heatmap(long: pd.DataFrame, value: str, title: str, min_n: int, scheme: str 
     d["ok"] = d["mentions"] >= min_n
     d["v"] = d[value].where(d["ok"])
     d["txt"] = [f"{v:.0%}" if ok and pd.notna(v) else "–" for v, ok in zip(d[value], d["ok"])]
-    base = {"x": {"field": "aspect_uk", "type": "nominal", "title": None, "axis": {"labelAngle": -35, "labelLimit": 160}},
+    base = {"x": {"field": "aspect_uk", "type": "nominal", "title": None,
+                  "axis": {"labelAngle": -35, "labelLimit": 200, "labelOverlap": False, "labelFontSize": 11}},
             "y": {"field": "game", "type": "nominal", "title": None, "axis": {"labelOverlap": False}}}
-    return _spec(d, height=150 + 36 * d["game"].nunique(), title={"text": title, "fontSize": 13, "anchor": "start", "color": MUTED},
+    return _spec(d, height=180 + 36 * d["game"].nunique(), title={"text": title, "fontSize": 13, "anchor": "start", "color": MUTED},
                  layer=[{"mark": {"type": "rect", "cornerRadius": 3, "stroke": "white", "strokeWidth": 2},
                          "encoding": {**base,
                                       "color": {"condition": {"test": "datum.v === null", "value": "#F1F3F7"},
@@ -192,8 +205,9 @@ def confusion(cm: list[list[int]], classes: list[str], title: str = "") -> dict:
             for i in range(len(classes)) for j in range(len(classes))]
     d = pd.DataFrame(rows)
     mx = max(int(d["n"].max()), 1)
-    enc = {"x": {"field": "p", "type": "nominal", "title": "Прогноз"}, "y": {"field": "t", "type": "nominal", "title": "Істинний клас"}}
-    return _spec(d, height=170, width=230, title={"text": title, "fontSize": 12, "anchor": "start", "color": MUTED},
+    enc = {"x": {"field": "p", "type": "nominal", "title": "Прогноз", "axis": {"labelAngle": 0}},
+           "y": {"field": "t", "type": "nominal", "title": "Істинний клас", "axis": {"labelAngle": 0}}}
+    return _spec(d, height=300, title={"text": title, "fontSize": 12, "anchor": "start", "color": MUTED},
                  layer=[{"mark": {"type": "rect", "cornerRadius": 3},
                          "encoding": {**enc, "color": {"field": "n", "type": "quantitative", "scale": {"scheme": "blues"}, "legend": None},
                                       "tooltip": [{"field": "t", "title": "Істинний"}, {"field": "p", "title": "Прогноз"},
@@ -206,7 +220,7 @@ def confusion(cm: list[list[int]], classes: list[str], title: str = "") -> dict:
 def aspect_f1(per: pd.DataFrame) -> dict:
     d = per[["method", "aspect", "f1", "precision", "recall", "support"]].copy()
     d["aspect_uk"] = d["aspect"].map(L.aspect)
-    d["method_uk"] = d["method"].str.replace("Dictionary", "Словник", regex=False).str.replace("trained on", "навчена на", regex=False)
+    d["method_uk"] = d["method"].map(L.method_e2)
     methods = list(dict.fromkeys(d["method_uk"]))
     return _spec(d, height=260, mark={"type": "bar", "cornerRadiusTopLeft": 3, "cornerRadiusTopRight": 3},
                  encoding={"x": {"field": "aspect_uk", "type": "nominal", "title": None, "axis": {"labelAngle": 0}},
@@ -220,9 +234,15 @@ def aspect_f1(per: pd.DataFrame) -> dict:
 
 
 def monthly(mon: pd.DataFrame) -> dict:
-    return _spec(mon, height=220, mark={"type": "line", "point": True},
-                 encoding={"x": {"field": "month", "type": "temporal", "title": None},
+    """Кількість відгуків вибірки за місяцями: згруповані стовпці з українськими назвами місяців."""
+    d = mon.copy()
+    m = pd.to_datetime(d["month"], errors="coerce")
+    d["m"] = [f"{UK_MONTHS[x.month - 1]} {x.year}" if pd.notna(x) else "—" for x in m]
+    order = [f"{UK_MONTHS[x.month - 1]} {x.year}" for x in (pd.Timestamp(v) for v in sorted(m.dropna().unique()))]
+    return _spec(d, height=320, mark={"type": "bar", "cornerRadiusTopLeft": 2, "cornerRadiusTopRight": 2},
+                 encoding={"x": {"field": "m", "type": "ordinal", "sort": order, "title": None, "axis": {"labelAngle": 0}},
+                           "xOffset": {"field": "game", "type": "nominal"},
                            "y": {"field": "reviews", "type": "quantitative", "title": "Відгуків у вибірці"},
-                           "color": {"field": "game", "type": "nominal", "title": None},
-                           "tooltip": [{"field": "game", "title": "Гра"}, {"field": "month", "type": "temporal", "title": "Місяць"},
+                           "color": {"field": "game", "type": "nominal", "title": None, "legend": {"columns": 4, "labelLimit": 200}},
+                           "tooltip": [{"field": "game", "title": "Гра"}, {"field": "m", "title": "Місяць"},
                                        {"field": "reviews", "title": "Відгуків"}]})

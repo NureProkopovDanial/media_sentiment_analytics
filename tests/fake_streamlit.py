@@ -59,7 +59,7 @@ def make(page: str, clicks: set[str] = frozenset(), uploads=None, texts=None):
         key = k.get("key")
         if key and key in m.session_state and m.session_state[key] in opts(options):
             return m.session_state[key]
-        return first(options, index)
+        return first(options, 0 if index is None else index)  # index=None: тест імітує вибір першого варіанта
 
     def selectbox(label, options, index=0, **k):
         key = k.get("key")

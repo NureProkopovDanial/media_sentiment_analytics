@@ -18,10 +18,10 @@ PAGES: dict[str, str] = {
 PAGE_TITLES = {k: v.split(": ", 1)[1] for k, v in PAGES.items()}
 
 SENTIMENT = {"Positive": "Позитивний", "Negative": "Негативний", "Neutral": "Нейтральний", "Uncertain": "Невизначено",
-             "Unsupported": "Не підтримується", "Mixed": "Змішаний", "Unclear": "Незрозуміло",
+             "Unsupported": "Непридатний", "Mixed": "Змішаний", "Unclear": "Незрозуміло",
              "Mixed / neutral": "Змішаний / нейтральний"}
 SENTIMENT_PLURAL = {"Positive": "Позитивні", "Negative": "Негативні", "Neutral": "Нейтральні", "Uncertain": "Невизначені",
-                    "Unsupported": "Не підтримуються"}
+                    "Unsupported": "Непридатні"}
 ASPECTS = {
     "Graphics & Visuals": "Графіка та візуал", "Gameplay & Mechanics": "Геймплей і механіки",
     "Story & Narrative": "Сюжет і наратив", "Technical Performance": "Технічна продуктивність",
@@ -105,3 +105,44 @@ def plural(n: int, one: str, few: str, many: str) -> str:
 
 def reviews(n: int) -> str:
     return f"{num(n)} {plural(n, 'відгук', 'відгуки', 'відгуків')}"
+
+
+STEAM_SCORE = {"Overwhelmingly Positive": "Переважно позитивні (дуже)", "Very Positive": "Дуже позитивні",
+               "Positive": "Позитивні", "Mostly Positive": "Здебільшого позитивні", "Mixed": "Змішані",
+               "Mostly Negative": "Здебільшого негативні", "Negative": "Негативні", "Very Negative": "Дуже негативні",
+               "Overwhelmingly Negative": "Переважно негативні (дуже)"}
+GENRES = {"CRPG (story-driven)": "Сюжетна CRPG", "City-building strategy": "Містобудівна стратегія",
+          "Competitive shooter (F2P, multiplayer)": "Змагальний шутер (F2P, мультиплеєр)",
+          "Action RPG (open world)": "Action RPG (відкритий світ)", "Sports (annual, monetised)": "Спортивна (щорічна, з монетизацією)",
+          "Roguelike action (indie)": "Roguelike-екшн (інді)", "Farming / life sim (indie)": "Фермерський симулятор (інді)",
+          "Action RPG (space)": "Action RPG (космос)"}
+
+
+def steam_score(s) -> str:
+    if not isinstance(s, str) or not s:
+        return "–"
+    return STEAM_SCORE.get(s, s)
+
+
+def genre(g) -> str:
+    return GENRES.get(g, g) if isinstance(g, str) else g
+
+
+def terms(n: int) -> str:
+    return f"{n} {plural(n, 'ігровий термін', 'ігрові терміни', 'ігрових термінів')}"
+
+
+def scorer(s) -> str:
+    """Назва рушія тональності з правильною формою слова «термін» (у старих запусках збережено «31 ігрових термінів»)."""
+    import re
+    if not isinstance(s, str):
+        return "—"
+    return re.sub(r"(\d+) ігрових термінів", lambda m: terms(int(m.group(1))), s)
+
+
+def method_e2(m) -> str:
+    """Назва методу E2 для показу: без внутрішніх номерів версій системи."""
+    if not isinstance(m, str):
+        return m
+    return (m.replace("Dictionary", "Словник").replace(" (v3.0)", " (базовий)").replace(" (v3.1)", " (уточнений)")
+             .replace("trained on", "навчена на"))

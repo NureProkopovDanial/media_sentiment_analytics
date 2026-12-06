@@ -30,6 +30,14 @@ LIMITATIONS = [
 ]
 
 
+
+def _p(x, d: int = 0) -> str:
+    """Відсоток у форматі інтерфейсу: 44,3 %."""
+    try:
+        return f"{float(x) * 100:.{d}f}".replace(".", ",") + " %"
+    except (TypeError, ValueError):
+        return "–"
+
 def _font() -> tuple[str, str]:
     try:
         base = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
@@ -105,11 +113,11 @@ def build_pdf(*, title: str, dataset: dict, run: dict, model_meta: dict, filters
     rows = [["Показник", "Значення"]]
     for c in classes:
         lo, hi = kpis[f"{c.lower()}_share_ci95"]
-        rows.append([f"{SENT_UK.get(c, c)}: частка серед класифікованих", f"{kpis[f'{c.lower()}_share']:.1%} (95 % ДІ {lo:.1%}–{hi:.1%})"])
-    rows += [["Невизначені (від усіх)", f"{kpis['uncertain_share']:.1%}"], ["Непридатні тексти", str(kpis["n_unsupported"])]]
+        rows.append([f"{SENT_UK.get(c, c)}: частка серед класифікованих", f"{kpis[f'{c.lower()}_share']:.1%} (95 % ДІ {_p(lo, 1)}–{_p(hi, 1)})"])
+    rows += [["Невизначені (від усіх)", f"{_p(kpis['uncertain_share'], 1)}"], ["Непридатні тексти", str(kpis["n_unsupported"])]]
     if kpis.get("label_agreement"):
         la = kpis["label_agreement"]
-        rows.append(["Збіг із наданими мітками", f"{la['accuracy']:.1%} на {la['n']} відгуках (мітки — лише наближення)"])
+        rows.append(["Збіг із наданими мітками", f"{_p(la['accuracy'], 1)} на {la['n']} відгуках (мітки — лише наближення)"])
     el.append(table(rows, [6 * cm, 10.5 * cm]))
     if trend_df is not None and len(trend_df):
         fig, ax = plt.subplots(figsize=(7, 2.8))
@@ -121,8 +129,8 @@ def build_pdf(*, title: str, dataset: dict, run: dict, model_meta: dict, filters
     if len(stats):
         el.append(aspect_chart(stats))
         el.append(table([["Аспект", "Відгуків зі згадкою", "Охоплення", "% позит.", "% негат.", "Надійно (n ≥ 30)"]] +
-                        [[ASPECT_UK.get(r.aspect, r.aspect), int(r.mentions), f"{r.coverage:.1%}", f"{r.positive_share:.0%}",
-                          f"{r.negative_share:.0%}", "так" if r.reliable else "ні — замало"] for r in stats.itertuples()]))
+                        [[ASPECT_UK.get(r.aspect, r.aspect), int(r.mentions), f"{_p(r.coverage, 1)}", f"{_p(r.positive_share, 0)}",
+                          f"{_p(r.negative_share, 0)}", "так" if r.reliable else "ні — замало"] for r in stats.itertuples()]))
         for asp, ex in (excerpts or {}).items():
             for e in ex[:2]:
                 el.append(P(f"[{ASPECT_UK.get(asp, asp)}] «{e}»", small))

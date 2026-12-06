@@ -97,7 +97,10 @@ class VaderScorer:
             ver = version("vaderSentiment")
         except Exception:  # noqa: BLE001
             ver = "?"
-        self.name = f"VADER {ver} + {len(added)} ігрових термінів"
+        n = len(added)
+        word = ("ігровий термін" if n % 10 == 1 and n % 100 != 11 else
+                "ігрові терміни" if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else "ігрових термінів")
+        self.name = f"VADER {ver} + {n} {word}"
 
     def compound(self, text: str) -> float:
         return float(self._a.polarity_scores(text)["compound"])

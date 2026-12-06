@@ -9,6 +9,14 @@ from .models import UNCERTAIN, UNSUPPORTED
 from .ui.i18n import ASPECTS as ASPECT_UK
 
 
+
+def _p(x, d: int = 0) -> str:
+    """Відсоток у форматі інтерфейсу: 44,3 %."""
+    try:
+        return f"{float(x) * 100:.{d}f}".replace(".", ",") + " %"
+    except (TypeError, ValueError):
+        return "–"
+
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     if n == 0:
         return (float("nan"), float("nan"))
@@ -252,7 +260,7 @@ def assess(kpis: dict, stats: pd.DataFrame, cfg: RiskConfig | None = None) -> As
     n = kpis["n_classified"]
     warns = []
     if kpis.get("uncertain_share", 0) > cfg.max_uncertain_share:
-        warns.append(f"{kpis['uncertain_share']:.0%} прогнозів невизначені; частки нижче описують лише впевнено класифіковані відгуки.")
+        warns.append(f"{_p(kpis['uncertain_share'], 0)} прогнозів невизначені; частки нижче описують лише впевнено класифіковані відгуки.")
     if n < cfg.min_reviews:
         return Assessment("insufficient_evidence",
                           f"Недостатньо даних: лише {n} класифікованих відгуків (потрібно щонайменше {cfg.min_reviews}).",
@@ -260,9 +268,9 @@ def assess(kpis: dict, stats: pd.DataFrame, cfg: RiskConfig | None = None) -> As
                           ["Зберіть більше відгуків, перш ніж робити висновки."], warns)
     neg = kpis.get("negative_share", float("nan"))
     lo, hi = kpis.get("negative_share_ci95", (float("nan"), float("nan")))
-    basis = [f"Частка негативних серед класифікованих: {neg:.1%} (95 % ДІ Вільсона {lo:.1%}–{hi:.1%}, n = {n}).",
-             f"Евристичні пороги (налаштовуються): увага > {cfg.watch_negative:.0%}, підвищений > {cfg.elevated_negative:.0%}; "
-             "застосовуються до НИЖНЬОЇ межі довірчого інтервалу."]
+    basis = [f"Частка негативних серед класифікованих: {_p(neg, 1)} (95 % ДІ Вільсона {_p(lo, 1)}–{_p(hi, 1)}, n = {n}).",
+             f"Евристичні пороги (налаштовуються): увага > {_p(cfg.watch_negative, 0)}, підвищений > {_p(cfg.elevated_negative, 0)}; "
+             "застосовуються до нижньої межі довірчого інтервалу."]
     if lo > cfg.elevated_negative:
         level, head = "elevated", "Підвищений рівень негативу"
     elif lo > cfg.watch_negative:
@@ -272,8 +280,8 @@ def assess(kpis: dict, stats: pd.DataFrame, cfg: RiskConfig | None = None) -> As
     recs = []
     crit = top_aspects(stats, "criticized", 3).query("negative_share >= 0.3") if len(stats) else stats
     for _, r in crit.iterrows():
-        basis.append(f"Аспект «{ASPECT_UK.get(r['aspect'], r['aspect'])}»: {r['negative_share']:.0%} негативних серед {int(r['mentions'])} відгуків зі згадкою "
-                     f"(ДІ {r['negative_ci_low']:.0%}–{r['negative_ci_high']:.0%}).")
+        basis.append(f"Аспект «{ASPECT_UK.get(r['aspect'], r['aspect'])}»: {_p(r['negative_share'], 0)} негативних серед {int(r['mentions'])} відгуків зі згадкою "
+                     f"(ДІ {_p(r['negative_ci_low'], 0)}–{_p(r['negative_ci_high'], 0)}).")
         recs.append(ASPECT_ACTIONS.get(r["aspect"], f"Переглянути відгуки про аспект «{r['aspect']}»."))
     unreliable = stats[~stats["reliable"]]["aspect"].tolist() if len(stats) else []
     if unreliable:

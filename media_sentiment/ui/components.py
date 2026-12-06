@@ -44,9 +44,34 @@ def chart(spec: dict) -> None:
         st.vega_lite_chart(spec, use_container_width=True)
 
 
+class _DecimalCol(dict):
+    """Числова колонка з дробовою частиною: перед показом значення форматуються з комою (0,842), як у решті інтерфейсу;
+    printf-формат Streamlit завжди показує крапку."""
+
+    def __init__(self, label: str, fmt: str, help: str | None):
+        super().__init__()
+        self.label, self.fmt, self.help = label, fmt, help
+
+    def render(self, x) -> str | None:
+        try:
+            if x is None or x != x:
+                return None
+            return (self.fmt % float(x)).replace(".", ",")
+        except (TypeError, ValueError):
+            return str(x)
+
+
 def table(df, column_config: dict | None = None, height: int | None = None) -> None:
     kw = {"hide_index": True}
     if column_config:
+        column_config = dict(column_config)
+        dec = {c: v for c, v in column_config.items() if isinstance(v, _DecimalCol) and c in getattr(df, "columns", [])}
+        if dec:
+            df = df.copy()
+            for c, v in dec.items():
+                df[c] = df[c].map(v.render)
+                column_config[c] = st.column_config.TextColumn(v.label, help=v.help)
+        column_config = {c: v for c, v in column_config.items() if not isinstance(v, _DecimalCol)}
         kw["column_config"] = column_config
     if height:
         kw["height"] = height
@@ -65,6 +90,9 @@ def bar_col(label: str, help: str | None = None):
 
 
 def num_col(label: str, fmt: str = "%d", help: str | None = None):
+    import re
+    if re.fullmatch(r"%\.[1-9]f", fmt):
+        return _DecimalCol(label, fmt, help)
     return st.column_config.NumberColumn(label, help=help, format=fmt)
 
 

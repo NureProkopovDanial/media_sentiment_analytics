@@ -148,7 +148,7 @@ with st.sidebar:
         active_id, active_meta, thr_override = None, None, None
         st.info("Ще немає навченої моделі — створіть її на сторінці «Навчання моделей».")
     sc = scorer_status()
-    st.caption(f"Тональність аспектів: {sc['name']}")
+    st.caption(f"Тональність аспектів: {L.scorer(sc['name'])}")
     if settings.is_cloud:
         st.caption("Публічна демо-версія: завантажені дані зберігаються тимчасово.")
 
@@ -220,6 +220,12 @@ def analyse_and_open(dsid: str) -> None:
     st.rerun()
 
 
+def _dmy(iso) -> str:
+    """2026-11-14 → 14.11.2026."""
+    t = pd.to_datetime(str(iso)[:10], errors="coerce")
+    return t.strftime("%d.%m.%Y") if pd.notna(t) else str(iso)
+
+
 def page_home():
     C.header("Media Sentiment Analytics",
              "Аналіз тональності та аспектів відгуків про відеоігри: що подобається гравцям, що вони критикують "
@@ -243,7 +249,7 @@ def page_home():
                         analyse_and_open(dsid)
             except S.SteamError as exc:
                 st.error(str(exc))
-        st.caption("Отримання та аналіз займають 10–30 секунд. Для демонстрації без інтернету скористайтеся готовими результатами нижче.")
+        st.caption("Отримання та аналіз займають 10–30 секунд. Якщо Steam недоступний, скористайтеся готовими результатами нижче.")
 
     man = result_manifest()
     c = man.get("corpus")
@@ -261,7 +267,7 @@ def page_home():
         C.kpis([
             {"label": "Відгуків проаналізовано", "value": L.num(c.get("kept_rows")), "sub": f"зібрано {L.num(c.get('raw_rows'))}"},
             {"label": "Ігор", "value": len(c.get("games", [])), "sub": "8 жанрів"},
-            {"label": "Точність на нових іграх", "value": L.num(best["macro_f1_mean"], 3) if best is not None else "–",
+            {"label": "Якість на нових іграх", "value": L.num(best["macro_f1_mean"], 3) if best is not None else "–",
              "sub": f"macro-F1, {L.model(best['model'])}" if best is not None else None,
              "help": "Модель тестується на грі, якої не бачила під час навчання (leave-one-game-out)."},
             {"label": "Виявлення аспектів", "value": L.num(v2["macro_f1"], 3) if v2 is not None else "–",
@@ -283,10 +289,16 @@ def page_home():
         st.subheader("Ігри дослідницького корпусу")
         t = over[["game", "genre", "reviews", "recommended_share", "text_positive_share_of_classified", "most_negative_reliable_aspect"]].copy()
         t["most_negative_reliable_aspect"] = t["most_negative_reliable_aspect"].map(lambda a: L.aspect(a) if isinstance(a, str) else "—")
-        C.table(t, {"game": C.text_col("Гра"), "genre": C.text_col("Жанр"), "reviews": C.num_col("Відгуків"),
+        t["genre"] = t["genre"].map(L.genre)
+        C.table(t, {"game": C.text_col("Гра"), "genre": C.text_col("Жанр"),
+                    "reviews": C.num_col("Відгуків", help="Природна вибірка: найновіші відгуки гри"),
                     "recommended_share": C.bar_col("Рекомендують у Steam"),
                     "text_positive_share_of_classified": C.bar_col("Позитивні (модель)", "Частка позитивних серед упевнено класифікованих"),
-                    "most_negative_reliable_aspect": C.text_col("Найбільше критики")})
+                    "most_negative_reliable_aspect": C.text_col("Найбільше критики",
+                                                                 "Аспект з найбільшою часткою негативу серед надійно оцінених (≥ 30 згадок)")})
+        if c:
+            st.caption(f"У таблиці — природна вибірка ({L.reviews(int(t['reviews'].sum()))}). Загальні {L.num(c.get('kept_rows'))} "
+                       "відгуків корпусу включають також збалансовану вибірку (порівну рекомендованих і нерекомендованих).")
         C.note("«Рекомендую» у Steam — рішення автора відгуку, а не розмічена тональність тексту, тому показники моделі та Steam відрізняються.")
 
 
@@ -329,9 +341,11 @@ def page_import():
             q = res.query_summary or {}
             st.subheader(sf["name"])
             C.kpis([{"label": "Отримано відгуків", "value": L.num(len(res.df)), "sub": f"сторінок: {res.pages}"},
-                    {"label": "Оцінка в Steam", "value": q.get("review_score_desc", "–"), "sub": "загальна для цієї мови"},
-                    {"label": "Позитивних у Steam", "value": L.num(q.get("total_positive")), "accent": POS},
-                    {"label": "Негативних у Steam", "value": L.num(q.get("total_negative")), "accent": NEG}])
+                    {"label": "Оцінка в Steam", "value": L.steam_score(q.get("review_score_desc")), "sub": "загальна для цієї мови"},
+                    {"label": "Рекомендують у вибірці", "value": L.pct((res.df["label"] == "Positive").mean()) if len(res.df) else "–",
+                     "sub": f"з {L.num(len(res.df))} отриманих", "accent": POS},
+                    {"label": "Усього відгуків у Steam", "value": L.num((q.get("total_positive") or 0) + (q.get("total_negative") or 0)),
+                     "sub": f"позитивних {L.num(q.get('total_positive'))} · негативних {L.num(q.get('total_negative'))}", "accent": NEG}])
             if len(res.df):
                 prev = res.df[["text", "label", "published_at", "playtime_hours"]].head(30).copy()
                 prev["label"] = prev["label"].map({"Positive": "Рекомендує", "Negative": "Не рекомендує"})
@@ -422,7 +436,8 @@ def page_datasets():
     dsid = st.selectbox("Набір даних", ds["dataset_id"], format_func=names.get)
     info = store.get_dataset(dsid)
     labels = {L.sentiment(k): v for k, v in (info["summary"].get("label_distribution") or {}).items()}
-    st.caption(f"Джерело: {L.SOURCE.get(info['source'], info['source'])} · мітки: {labels or 'немає'}")
+    st.caption(f"Джерело: {L.SOURCE.get(info['source'], info['source'])} · мітки: "
+               f"{', '.join(f'{k.lower()} — {L.num(v)}' for k, v in labels.items()) or 'немає'}")
 
     st.subheader("Запустити аналіз")
     if need_model():
@@ -435,8 +450,8 @@ def page_datasets():
         if prof_name != "(none)":
             base = PROFILES[prof_name]
             with st.expander("Налаштування аспектів"):
-                enabled = st.multiselect("Увімкнені аспекти", list(base), default=list(base), format_func=L.aspect)
-                merge_sel = st.multiselect("Об'єднати в один аспект", enabled, format_func=L.aspect)
+                enabled = st.multiselect("Увімкнені аспекти", list(base), default=list(base), format_func=L.aspect, placeholder="Оберіть…")
+                merge_sel = st.multiselect("Об'єднати в один аспект", enabled, format_func=L.aspect, placeholder="Оберіть…")
                 merge_name = st.text_input("Назва об'єднаного аспекту", "Технічні проблеми")
             merge = {merge_name: merge_sel} if len(merge_sel) > 1 and merge_name.strip() else None
             if len(enabled) != len(base) or merge:
@@ -462,7 +477,7 @@ def page_datasets():
     if runs.empty:
         st.caption("Для цього набору аналіз ще не запускався.")
     else:
-        rv = runs.assign(model_name=runs["model_name"].map(L.model), aspect_profile=runs["aspect_profile"].map(lambda p: L.PROFILES.get(p, p)),
+        rv = runs.assign(model_name=runs["model_name"].map(L.model), aspect_profile=runs["aspect_profile"].map(lambda p: L.PROFILES.get(p, p)), scorer=runs["scorer"].map(L.scorer),
                          created_at=runs["created_at"].str[:16].str.replace("T", " "))
         C.table(rv[["created_at", "model_name", "n_reviews", "threshold", "aspect_profile", "scorer"]],
                 {"created_at": C.text_col("Дата"), "model_name": C.text_col("Модель"), "n_reviews": C.num_col("Відгуків"),
@@ -526,7 +541,7 @@ def page_results():
 
     with st.expander("Фільтри"):
         f1, f2 = st.columns(2)
-        sent = f1.multiselect("Прогноз", sorted(frame["predicted"].unique()), format_func=L.sentiment)
+        sent = f1.multiselect("Прогноз", sorted(frame["predicted"].unique()), format_func=L.sentiment, placeholder="Оберіть…")
         dr = None
         if frame["published_at"].notna().any():
             lo, hi = frame["published_at"].min().date(), frame["published_at"].max().date()
@@ -553,7 +568,8 @@ def page_results():
         cards.append({"label": "Рекомендують у Steam", "value": L.pct(sl["positive_share"]), "accent": PRIMARY,
                       "sub": f"95 % ДІ {L.ci(*sl['positive_ci95'])}", "help": "Рішення авторів відгуків; не те саме, що тональність тексту."})
     C.kpis(cards)
-    st.caption(f"Модель: {L.model(run.get('model_name', '—'))} · поріг невизначеності {run.get('threshold')} · тональність аспектів: {run.get('scorer')}")
+    st.caption(f"Модель: {L.model(run.get('model_name', '—'))} · поріг невизначеності {L.num(run.get('threshold'), 2)} · "
+               f"тональність аспектів: {L.scorer(run.get('scorer'))}")
 
     sec = C.sections({"over": "Огляд", "asp": "Аспекти", "rev": "Відгуки", "conc": "Висновок", "exp": "Експорт"}, "res_section")
     if sec == "over":
@@ -576,9 +592,9 @@ def page_results():
     elif sec == "asp":
         aspects_tab(f, asp)
     elif sec == "rev":
-        q1, q2, q3, q4 = st.columns([3, 1, 1.4, 1])
+        q1, q3, q4, q5 = st.columns([3, 1.4, 0.8, 0.8])
         query = q1.text_input("Пошук у тексті")
-        use_rx = q2.checkbox("Регулярний вираз")
+        use_rx = q1.checkbox("Регулярний вираз (наприклад, crash|bug)")
         sort_by = q3.selectbox("Сортування", ["published_at", "confidence", "votes_helpful", "playtime_hours"],
                                format_func={"published_at": "За датою", "confidence": "За впевненістю", "votes_helpful": "За корисністю",
                                             "playtime_hours": "За ігровим часом"}.get)
@@ -589,7 +605,7 @@ def page_results():
             st.error(str(exc))
             sf = f
         sf = sf.sort_values(sort_by, ascending=False, na_position="last")
-        pg = st.number_input("Сторінка", 1, paginate(sf, 1, page_size)[1], 1)
+        pg = q5.number_input("Сторінка", 1, paginate(sf, 1, page_size)[1], 1)
         view, pages = paginate(sf, int(pg), page_size)
         st.caption(f"Знайдено {L.reviews(len(sf))} · сторінка {int(pg)} з {pages}")
         v = view[["text", "original_label", "predicted", "confidence", "published_at", "playtime_hours"]].copy()
@@ -625,16 +641,20 @@ def aspects_tab(f: pd.DataFrame, asp: pd.DataFrame) -> None:
     with st.expander("Налаштування"):
         min_n = st.slider("Мінімум відгуків зі згадкою для надійної оцінки", 5, 200, 30)
     stats = A.aspect_stats(asp, len(f), min_n)
-    st.caption(f"Хоча б один аспект згадують {L.reviews(asp['review_id'].nunique())} з {L.num(len(f))}. "
-               "Напівпрозорі смуги — аспекти з малою кількістю згадок.")
+    n_any = asp['review_id'].nunique()
+    st.caption(f"Відгуків, що згадують хоча б один аспект: {L.num(n_any)} з {L.num(len(f))}. Кожна смуга — розподіл оцінок аспекту "
+               f"серед відгуків, що його згадують; напівпрозорі смуги — аспекти, згадані менше ніж у {min_n} відгуках.")
     C.chart(CH.aspect_bars(stats))
     t = stats.assign(aspect=stats["aspect"].map(L.aspect), ci=[L.ci(a, b) for a, b in zip(stats["negative_ci_low"], stats["negative_ci_high"])],
                      reliable=stats["reliable"].map({True: "так", False: "ні"}))
-    C.table(t[["aspect", "mentions", "coverage", "positive_share", "negative_share", "ci", "mixed_share", "reliable"]],
+    t["neutral_share"] = (1 - t["positive_share"] - t["negative_share"]).clip(lower=0)
+    C.table(t[["aspect", "mentions", "coverage", "positive_share", "neutral_share", "negative_share", "ci", "mixed_share", "reliable"]],
             {"aspect": C.text_col("Аспект"), "mentions": C.num_col("Відгуків", help="Відгуки, що згадують аспект"),
              "coverage": C.bar_col("Охоплення", "Частка всіх відгуків, що згадують аспект"), "positive_share": C.pct_col("Позитивні"),
-             "negative_share": C.pct_col("Негативні"), "ci": C.text_col("Негативні, 95 % ДІ"), "mixed_share": C.pct_col("Змішані"),
-             "reliable": C.text_col("Надійно")})
+             "neutral_share": C.pct_col("Нейтральні"), "negative_share": C.pct_col("Негативні"), "ci": C.text_col("Негативні, 95 % ДІ"),
+             "mixed_share": C.pct_col("з них змішані", "Відгуки, де аспект оцінено і позитивно, і негативно; вони вже враховані "
+                                      "в колонках «Позитивні», «Нейтральні» або «Негативні» за середнім балом"),
+             "reliable": C.text_col("Надійно", "«так», якщо згадок не менше порогу з «Налаштувань»")})
     pick = st.selectbox("Детальніше про аспект", list(stats["aspect"]), format_func=L.aspect)
     if int(stats.set_index("aspect").loc[pick, "mentions"]) < min_n:
         st.caption("Замало згадок, щоб робити висновки щодо цього аспекту.")
@@ -778,7 +798,7 @@ def page_compare():
     if len(opts) < 2:
         st.info("Потрібно щонайменше два аналізи з аспектами (по одному на гру). Отримайте відгуки кількох ігор на сторінці «Завантаження відгуків».")
         return
-    pick = st.multiselect("Аналізи для порівняння (2–6)", list(opts), format_func=opts.get, max_selections=6, key="cmp_runs")
+    pick = st.multiselect("Аналізи для порівняння (2–6)", list(opts), format_func=opts.get, max_selections=6, key="cmp_runs", placeholder="Оберіть…")
     if len(pick) < 2:
         st.caption("Оберіть щонайменше два аналізи.")
         return
@@ -816,10 +836,15 @@ def page_single():
         st.session_state["single_text"] = ""
     cols = st.columns(len(SAMPLES))
     for col, (lab, txt) in zip(cols, SAMPLES.items()):
-        col.button(lab, key=f"smp_{lab}", on_click=lambda t=txt: st.session_state.update(single_text=t), width="stretch")
+        prof = "Movies / TV" if "фільм" in lab else "Video games"
+        col.button(lab, key=f"smp_{lab}", on_click=lambda t=txt, p=prof: st.session_state.update(single_text=t, single_profile=p),
+                   width="stretch")
     text = st.text_area("Текст відгуку (англійською)", key="single_text", height=120)
     c1, c2 = st.columns([1, 3])
-    profile_name = c2.selectbox("Профіль аспектів", list(PROFILES), format_func=lambda x: L.PROFILES.get(x, x), label_visibility="collapsed")
+    if st.session_state.get("single_profile") not in PROFILES:
+        st.session_state["single_profile"] = list(PROFILES)[0]
+    profile_name = c2.selectbox("Профіль аспектів", list(PROFILES), format_func=lambda x: L.PROFILES.get(x, x), label_visibility="collapsed",
+                                key="single_profile")
     if not c1.button("Аналізувати", type="primary", width="stretch"):
         return
     if not text.strip():
@@ -838,7 +863,8 @@ def page_single():
             C.chart(CH.probabilities({c: res[f"p_{c.lower()}"] for c in pred.classes}))
             ece = pred.meta["metrics"].get("ece")
             st.caption(f"{L.model(pred.name)} · двокласова модель (без нейтрального класу)"
-                       + (f" · похибка калібрування ECE {L.num(ece, 3)}" if ece is not None else ""))
+                       + (f" · похибка калібрування ECE {L.num(ece, 3)} (ця модель, один запуск; у E1 — середнє за 3 запусками)"
+                          if ece is not None else ""))
     with right:
         st.markdown("**Аспекти**")
         ar = analyse_aspects(text, PROFILES[profile_name], get_scorer()).by_aspect()
@@ -912,8 +938,8 @@ def exp_data(man: dict) -> None:
             period = f"{tot.iloc[0]['date_min']} — {tot.iloc[0]['date_max']}"
     C.kpis([{"label": "Зібрано відгуків", "value": L.num(c.get("raw_rows")), "sub": f"Steam API, {str(c.get('collected_at'))[:10]}"},
             {"label": "Після очищення", "value": L.num(c.get("kept_rows")), "sub": f"мін. {c.get('min_words')} слів, англійською"},
-            {"label": "Ігор", "value": len(c.get("games", []))}, {"label": "Період відгуків", "value": period.split(" — ")[-1] if period != "–" else "–",
-                                                                  "sub": f"від {period.split(' — ')[0]}" if period != "–" else None}])
+            {"label": "Ігор", "value": len(c.get("games", []))}, {"label": "Період відгуків", "value": _dmy(period.split(" — ")[-1]) if period != "–" else "–",
+                                                                  "sub": f"з {_dmy(period.split(' — ')[0])}" if period != "–" else None}])
     ex = result("corpus_exclusions.csv")
     if ex is not None:
         st.markdown("**Виключені записи за кроками обробки**")
@@ -952,8 +978,8 @@ def exp_e1(man: dict) -> None:
     with c1:
         pg = result("e1_random_vs_logo_per_game.csv")
         if pg is not None and len(pg):
-            st.markdown("**Macro-F1 за іграми (Logistic Regression)**")
-            C.chart(CH.per_game_shift(pg[pg["model"] == "logreg"]))
+            st.markdown("**Macro-F1 за іграми (Linear SVM)**")
+            C.chart(CH.per_game_shift(pg[pg["model"] == "svm_cal"]))
     with c2:
         runs = result("e1_random_runs.csv")
         if runs is not None and "cm" in runs:
@@ -982,7 +1008,7 @@ def exp_e2(man: dict) -> None:
     per = result("e2_per_aspect.csv")
     if per is not None and len(per):
         C.chart(CH.aspect_f1(per))
-    t = e2.assign(method=e2["method"].str.replace("Dictionary", "Словник", regex=False).str.replace("trained on", "навчена на", regex=False),
+    t = e2.assign(method=e2["method"].map(L.method_e2),
                   evaluated_on=e2["evaluated_on"].str.replace("supplementary", "додатково", regex=False))
     C.table(t[["method", "evaluated_on", "macro_precision", "macro_recall", "macro_f1", "micro_f1"]],
             {"method": C.text_col("Метод"), "evaluated_on": C.text_col("Оцінено на"), "macro_precision": C.num_col("Macro-Precision", "%.3f"),
@@ -1003,7 +1029,7 @@ def exp_e2(man: dict) -> None:
         with st.expander("Приклади помилок"):
             d = ex.assign(aspect=ex["aspect"].map(L.aspect), error=ex["error"].map({"false_positive": "хибне спрацювання",
                                                                                      "false_negative": "пропуск"}),
-                          method=ex["method"].str.replace("Dictionary", "Словник", regex=False))
+                          method=ex["method"].map(L.method_e2))
             C.table(d[["method", "aspect", "error", "trigger", "excerpt"]],
                     {"method": C.text_col("Метод"), "aspect": C.text_col("Аспект"), "error": C.text_col("Помилка"),
                      "trigger": C.text_col("Ключ"), "excerpt": C.text_col("Фрагмент (CC BY 4.0)", width="large")})
@@ -1059,8 +1085,8 @@ def exp_rerun() -> None:
         return
     names = ds.set_index("dataset_id")
     sel = st.multiselect("Набори даних (ігри)", cand, default=cand[:6], format_func=lambda d: names.loc[d, "product_name"] or names.loc[d, "name"],
-                         max_selections=8)
-    kinds = st.multiselect("Моделі", list(M.MODEL_KINDS), default=["logreg", "nb", "svm_cal"], format_func=lambda k: L.MODEL_SHORT.get(k, k))
+                         max_selections=8, placeholder="Оберіть…")
+    kinds = st.multiselect("Моделі", list(M.MODEL_KINDS), default=["logreg", "nb", "svm_cal"], format_func=lambda k: L.MODEL_SHORT.get(k, k), placeholder="Оберіть…")
     seed = st.number_input("Seed", 0, 10_000, settings.random_state)
     if st.button("Запустити E1", type="primary") and len(sel) >= 2 and kinds:
         parts = [store.get_reviews(d).assign(game=names.loc[d, "product_name"] or names.loc[d, "name"]) for d in sel]
@@ -1102,7 +1128,7 @@ def page_models():
         seed = c[1].number_input("Seed", 0, 10_000, settings.random_state)
         test_size = c[2].slider("Тестова частка", 0.1, 0.4, 0.15, 0.05)
         cv = c[3].selectbox("Фолди CV", [0, 3, 5], index=1, help="Крос-валідація лише на навчальній частині.")
-        kinds = st.multiselect("Моделі", list(M.MODEL_KINDS), default=list(M.MODEL_KINDS), format_func=lambda k: L.MODEL_SHORT.get(k, k))
+        kinds = st.multiselect("Моделі", list(M.MODEL_KINDS), default=list(M.MODEL_KINDS), format_func=lambda k: L.MODEL_SHORT.get(k, k), placeholder="Оберіть…")
         info = store.get_dataset(dsid)
         if info["source"] == "steam_api":
             st.caption("Мітки Steam — рекомендації авторів, тому метрики показують узгодженість тексту з рекомендацією.")
@@ -1153,8 +1179,11 @@ def page_models():
         ms = M.list_models()
         if ms:
             C.table(pd.DataFrame([{"Модель": model_label(m), "Accuracy": m["metrics"].get("accuracy"),
+                                   "Macro-F1": m["metrics"].get("macro_f1"),
                                    "Походження": "демо-набір" if m.get("_origin") == "demo" else "навчена тут"} for m in ms]),
-                    {"Accuracy": C.num_col("Accuracy", "%.3f")})
+                    {"Accuracy": C.num_col("Accuracy", "%.3f"), "Macro-F1": C.num_col("Macro-F1", "%.3f")})
+            st.caption("Показники кожної збереженої моделі — один запуск на її тестовій вибірці. Порівняння моделей для вибору методу — "
+                       "у «Експерименти» → «E1 · Моделі» (середнє за кількома запусками та перевірка на нових іграх).")
         st.caption(f"Збережено експериментів: {len(store.list_experiments())}")
     with st.expander("Демонстраційна модель на синтетичних даних"):
         st.caption("Лише для перевірки інтерфейсу: синтетичні тексти тривіально розділяються, метрики нічого не кажуть про реальну якість.")
@@ -1193,15 +1222,18 @@ def page_annotation():
         with st.container(border=True):
             st.markdown(str(row["text"])[:4000])
         st.caption("Прогнози системи приховано, щоб не впливати на оцінку.")
-        overall = st.radio("Тональність тексту", N.OVERALL, horizontal=True, key=f"ov_{rid}", format_func=L.OVERALL.get)
-        mentioned = st.multiselect("Про які аспекти пише автор?", aspects, key=f"asp_{rid}", format_func=L.aspect)
+        overall = st.radio("Тональність тексту", N.OVERALL, horizontal=True, key=f"ov_{rid}", format_func=L.OVERALL.get, index=None)
+        mentioned = st.multiselect("Про які аспекти пише автор?", aspects, key=f"asp_{rid}", format_func=L.aspect, placeholder="Оберіть…")
         asp_lab = {a: st.selectbox(f"Оцінка: {L.aspect(a)}", N.ASPECT_SENTIMENTS, key=f"as_{rid}_{a}", format_func=L.sentiment) for a in mentioned}
         note = st.text_input("Примітка", "", key=f"note_{rid}")
         b1, b2, _ = st.columns([1.3, 1.6, 3])
         if b1.button("Зберегти й далі", type="primary"):
-            store.save_annotation(dsid, rid, annotator, overall, asp_lab, note)
-            st.rerun()
-        if b2.button("Пропустити (не відгук / нечитабельно)"):
+            if overall is None:
+                st.warning("Оберіть тональність тексту.")
+            else:
+                store.save_annotation(dsid, rid, annotator, overall, asp_lab, note)
+                st.rerun()
+        if b2.button("Пропустити", help="Не відгук або текст нечитабельний"):
             store.save_annotation(dsid, rid, annotator, "Unclear", {}, "skipped")
             st.rerun()
     else:
